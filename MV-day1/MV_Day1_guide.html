@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겨울 과정 Day 1 — 노트북에 Ubuntu 를 깔고 개발 환경 만들기 (개발 환경 v0.1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111418;--dim:#5b6470;--line:#e3e6ea;--panel:#f6f7f9;--code:#0f1720;--acc:#76b900;--ok:#00a05a}
+*{box-sizing:border-box}
+html{scroll-padding-top:58px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+a{color:#0a5cff}
+code{font:500 .88em "JetBrains Mono",Consolas,"D2Coding",monospace;background:var(--panel);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header.top{padding:30px 0 18px;border-bottom:1px solid var(--line)}
+header.top h1{font-size:clamp(24px,3.6vw,32px);font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
+header.top .sub{color:var(--dim);margin:0}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;white-space:nowrap;padding:7px 18px}
+nav a{text-decoration:none;color:var(--ink);font-size:13.5px;padding:4px 10px;border-radius:7px}
+nav a:hover{background:var(--panel)} nav b{color:var(--acc);margin-right:3px}
+.md table,.ex table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+.md th,.md td,.ex th,.ex td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+.md th,.ex th{background:var(--panel)}
+.md blockquote,.ex blockquote{margin:12px 0;padding:8px 14px;background:#f7fbe9;border-left:4px solid var(--acc);border-radius:0 8px 8px 0}
+.md pre,.ex pre{background:var(--panel);border-radius:8px;padding:10px 12px;overflow-x:auto}
+.md pre code,.ex pre code{background:none;padding:0}
+.md h3{font-size:20px;margin:30px 0 6px;padding-top:6px;border-top:1px dashed var(--line)}
+.md h2{font-size:22px;margin:24px 0 8px}
+.phead{display:flex;gap:14px;align-items:center;margin:46px 0 10px;padding:16px 18px;background:#0f1720;color:#fff;border-radius:14px}
+.phead h2{margin:0;font-size:22px;line-height:1.35}
+.phead .pt{color:#b8c2cf;font-size:14px}
+.phead .pt code{background:#26303d;color:#e6edf3}
+.pno{background:var(--acc);color:#0b1200;font-weight:800;border-radius:10px;padding:8px 12px;white-space:nowrap}
+.goals{background:var(--panel);border-radius:10px;padding:10px 16px;margin-bottom:10px}
+.goals ul{margin:4px 0 8px}
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--dim)}
+.flow span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--ink)}
+.anim{margin:10px 0;padding:8px 14px;background:#eef4ff;border-radius:8px;font-size:15px}
+figure{margin:14px 0} figure img{max-width:100%;border:1px solid var(--line);border-radius:10px;display:block}
+figcaption{font-size:13px;color:var(--dim);margin-top:4px}
+.ftitle{font:700 13px "JetBrains Mono",Consolas,monospace;color:var(--dim);margin:14px 0 -4px}
+.cmd{position:relative;margin:8px 0}
+.cmd pre{margin:0;background:var(--code);color:#e6edf3;border-radius:10px;padding:11px 14px;padding-right:70px;font:500 13.2px/1.6 "JetBrains Mono",Consolas,"D2Coding",monospace;overflow-x:auto;white-space:pre}
+.cmd.code pre{max-height:520px}
+.cmd .c{color:#8b9bb0}
+.cp{position:absolute;top:7px;right:7px;font:700 12px "Noto Sans KR",sans-serif;background:#26303d;color:#e6edf3;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+.outw{margin:8px 0}
+.outw span{display:block;font-size:12.5px;color:var(--dim);margin-bottom:2px}
+pre.out{margin:0;background:#f7f8fa;border:1px dashed #cfd5dc;border-radius:10px;padding:10px 14px;font:500 13px/1.55 "JetBrains Mono",Consolas,monospace;overflow-x:auto;white-space:pre}
+section.ex{margin:22px 0;padding:14px 18px 16px;border:1px solid var(--line);border-radius:12px}
+section.blank{border-color:#fcd34d;background:#fffdf5}
+section.todo{border-color:#93c5fd;background:#f8fbff}
+section.ex h3{margin:0 0 6px;font-size:19px}
+.lead2{color:var(--dim);font-size:14.5px}
+.summary{margin:18px 0 6px;padding:12px 18px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px}
+.summary ul{margin:6px 0 0}
+.bh{font-size:14px;line-height:1.7;background:#fff;border:1px solid #fcd34d;border-radius:10px;padding:10px 14px 12px;margin-top:10px}
+.bh .hd{font-weight:700;color:#b45309}
+.bh .tip{font-size:12.5px;color:#78716c;margin-bottom:6px}
+.bh .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #fde68a}
+.bh .no{font-weight:800;color:#b45309;min-width:22px}
+.bh code mark{background:#fde68a;color:#92400e;padding:0 3px;border-radius:3px;font-weight:700}
+.bh button,.th button{font-size:12.5px;padding:2px 10px;border:1px solid #f59e0b;background:#fffbeb;border-radius:999px;cursor:pointer;color:#111827}
+.bh button.l1{background:#fef3c7}.bh button.l2{background:#fde68a}.bh button.l3{background:#fcd34d}
+.bh .hs{flex-basis:100%;margin-left:30px;font-size:13.5px}
+.bh .hs div,.th .hs div{margin:3px 0;padding:3px 10px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:4px}
+.th{margin-top:10px}
+.th .hs{margin-top:6px;font-size:14px}
+.bq{font-size:15px;line-height:2.55;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 18px 14px}
+.bq p{margin:2px 0}
+.bq input{font-size:14px;padding:1px 6px;margin:0 2px;border:1.5px solid #94a3b8;border-radius:6px;background:#fff;text-align:center;font-family:inherit}
+.bq input.ok{border-color:#16a34a;background:#dcfce7}.bq input.no{border-color:#dc2626;background:#fee2e2}.bq input.hinted{border-style:dashed}
+.bq button{font-size:13px;margin:8px 6px 0 0;padding:3px 14px;border-radius:6px;border:1px solid #64748b;background:#fff;cursor:pointer;line-height:1.8}
+.bq button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.bq .sc{font-weight:700;margin-left:4px}
+.bq .hb{font-size:12px;padding:0 5px;margin:0 3px 0 0;line-height:1.6;border:1px solid #f59e0b;background:#fffbeb;border-radius:999px;cursor:pointer;vertical-align:1px}
+.bq .hb.l1{background:#fef3c7}.bq .hb.l2{background:#fde68a}.bq .hb.l3{background:#fcd34d}
+.bq .hints{margin-top:8px;border-top:1px dashed #cbd5e1;padding-top:6px;line-height:1.7;font-size:13.5px}
+.bq .hints:empty{display:none}
+.bq .hl{margin:3px 0;padding:4px 10px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:4px}
+footer{color:var(--dim);font-size:13px;padding:30px 0 50px;border-top:1px solid var(--line);margin-top:40px}
+@media print{nav,.cp,.bh button,.th,.bq button{display:none}.cmd pre{white-space:pre-wrap;max-height:none}}
+
+.why{background:#fffbeb;border:1px solid #fde68a;border-left:6px solid #f59e0b;padding:10px 16px 4px;margin:14px 0;border-radius:8px}
+.why>b.t{color:#b45309;font-size:15.5px}
+.flow2{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:14px 0}
+.flow2 .fb{flex:1 1 130px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.5}
+.flow2 .fb b{display:block;color:#1d4ed8;margin-bottom:3px;font-size:14.5px}
+.flow2 .fb.hot{background:#ecfdf5;border-color:#6ee7b7}.flow2 .fb.hot b{color:#047857}
+.flow2 .ar{align-self:center;color:#94a3b8;font-weight:800;font-size:18px}
+.flowt{font-weight:700;color:#334155;margin:16px 0 0;font-size:15px}
+details.more{border:1.5px solid #e2e8f0;border-radius:10px;padding:4px 16px;margin:16px 0;background:#f8fafc}
+details.more>summary{cursor:pointer;font-weight:700;color:#475569;padding:6px 0;font-size:15px}
+details.more[open]>summary{border-bottom:1px dashed #cbd5e1;margin-bottom:8px}
+table.xpl{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0 12px}
+table.xpl td,table.xpl th{border:1px solid #e2e8f0;padding:6px 9px;vertical-align:top;text-align:left}
+table.xpl th{background:#f1f5f9;font-size:13.5px;color:#334155}
+table.xpl td:first-child{width:42%;font:500 13px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:#f8fafc}
+table.xpl td p{margin:0}
+.xplt{font-weight:700;color:#334155;margin:14px 0 2px;font-size:15px}
+.goal1{background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 16px;margin:12px 0;font-size:15.5px}
+.goal1 b{color:#15803d}
+h3.step{border-left:6px solid #76b900;padding-left:10px;margin-top:34px}
+.bh button.l1{background:#fef3c7}.bh button.l2{background:#fde68a}.bh button.l3{background:#fcd34d}
+ol{margin:6px 0 10px}h3 .sc{display:inline-block;margin-left:.7em;padding:.15em .7em;border-radius:99px;background:#eef6e0;color:#3f7600;font-size:.62em;font-weight:700;text-decoration:none;vertical-align:middle;white-space:nowrap}h3 .sc:hover{background:#4a8a00;color:#fff}h3[id]{scroll-margin-top:72px}@media print{h3 .sc{display:none}}</style>
+
+</head><body>
+<header class="top"><div class="wrap">
+<h1>겨울 과정 Day 1 — 노트북에 Ubuntu 를 깔고 개발 환경 만들기 → 개발 환경 v0.1</h1>
+<p class="sub"><b>대구가톨릭대학교 부트캠프 · 1주차 머신비전 1/5 · 1/4(월)</b> · 개인 노트북 (Ubuntu 22.04 LTS 를 오늘 설치) · <b>과정 첫날</b> · 터미널 + vi + python3 + git</p>
+<p>오늘은 4주 동안 쓸 <b>개발 환경</b> 을 처음부터 만듭니다. 노트북에 <b>Ubuntu 22.04 LTS</b> 를 설치하고, <b>터미널</b> 과 <b>vi</b> 를 손에 붙인 뒤, <b>Python 가상환경</b> 에 OpenCV 를 넣어 첫 영상을 그립니다. 끝나면 내 노트북을 기록한 <b>개발 환경 v0.1 (ENV.md)</b> 이 남습니다. <b>오늘 필요한 장비는 노트북 한 대뿐</b> 입니다. 보드와 로봇팔은 설치가 끝난 뒤의 수업에서 처음 켭니다.</p>
+<p class="sub">과정 안내 → Ubuntu 설치 → 첫 설정 · 도구 → vi → 터미널 실전 → Python · 첫 영상 → 노트북 정보 → 과제 · 제출</p>
+</div></header>
+<nav><div class="wrap"><a href="#p0"><b>0</b>준비</a><a href="#p1"><b>1</b>과정 안내</a><a href="#p2"><b>2</b>Ubuntu 설치</a><a href="#p3"><b>3</b>첫 설정 · 도구</a><a href="#p4"><b>4</b>vi</a><a href="#p5"><b>5</b>터미널</a><a href="#p6"><b>6</b>Python · 영상</a><a href="#p7"><b>7</b>노트북 정보</a><a href="#p8"><b>8</b>과제 · 제출</a></div></nav>
+<main class="wrap">
+<div class="intro" id="p0">
+<div class="md"><h2>오늘 하는 일 — 내 노트북을 개발용 컴퓨터로 만들기</h2><p>4주 과정의 모든 실습은 <strong>Ubuntu 터미널</strong> 에서 합니다. 오늘은 노트북 한 대로 그 바탕을 만듭니다. Ubuntu 를 깔고 (2 · 3교시) → 코드를 고치는 도구를 익히고 (4교시) → 파일을 다루고 (5교시) → Python 을 준비해 첫 그림을 그리고 (6교시) → 내 노트북을 기록해 제출합니다 (7 · 8교시).</p></div>
+<div class="flowt">🧭 오늘의 흐름</div><div class="flow2"><div class="fb"><b>1교시</b>과정 안내 · 노트북 수칙</div><span class="ar">→</span><div class="fb"><b>2 · 3교시</b>Ubuntu 22.04 설치 · 필수 도구</div><span class="ar">→</span><div class="fb"><b>4 · 5교시</b>vi · 터미널 실전</div><span class="ar">→</span><div class="fb"><b>6교시</b>Python 가상환경 · 첫 영상</div><span class="ar">→</span><div class="fb hot"><b>7 · 8교시</b>노트북 정보 → 개발 환경 v0.1 · 제출</div></div>
+<div class="md"><h2>오늘의 시간표</h2><table>
+<thead><tr><th>교시</th><th>시간</th><th>주제</th><th>🧰 이번 교시에 쓰는 것</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>09:00–09:50</td><td>과정 안내 — 4주 로드맵 · 팀 · 노트북 수칙</td><td>이 페이지 (강사 화면)</td></tr>
+<tr><td>2</td><td>10:00–10:50</td><td>Ubuntu 22.04 설치 1 — USB 부팅 · 설치 화면 8단계</td><td>노트북 · 설치 USB</td></tr>
+<tr><td>3</td><td>11:00–11:50</td><td>Ubuntu 설치 2 — 첫 부팅 · 필수 도구 · git 으로 자료 받기</td><td><code>check3</code></td></tr>
+<tr><td>4</td><td>12:00–12:50</td><td>vi 실전 — 모드 · 치환 · 창 분할 · <code>.vimrc</code></td><td><code>vi_mission.py</code> · <code>check4</code></td></tr>
+<tr><td>—</td><td>13:00–14:00</td><td>점심</td><td>—</td></tr>
+<tr><td>5</td><td>14:00–14:50</td><td>터미널 실전 — 파일 · 권한 · 찾기 · 파이프</td><td><code>data/mess</code> · <code>check5</code></td></tr>
+<tr><td>6</td><td>15:00–15:50</td><td>Python — 가상환경 · 첫 영상 · 오류 읽기</td><td><code>blank6</code> · <code>check6</code></td></tr>
+<tr><td>7</td><td>16:00–16:50</td><td>노트북 정보 — 글자에서 숫자 꺼내기 → <code>LAPTOP.md</code></td><td><code>blank7</code> · <code>todo7</code> · <code>check7</code></td></tr>
+<tr><td>8</td><td>17:00–17:50</td><td><strong>과제</strong> — 개발 환경 v0.1 · git 커밋 · 제출</td><td><code>todo8</code> · <code>check8</code></td></tr>
+</tbody>
+</table><h2>교시마다 같은 순서</h2><p>모든 교시가 같은 모양입니다. 처음부터 끝까지 순서대로 읽고 따라 하면 됩니다.</p></div>
+<div class="flowt"></div><div class="flow2"><div class="fb"><b>🎯 한 문장</b>이번 교시에 할 일</div><span class="ar">→</span><div class="fb"><b>Step 1 · 2 · 3</b>🤔 왜 → 설명 → 명령 · 예제 → 📖 출력 읽는 법</div><span class="ar">→</span><div class="fb"><b>✏️ 빈칸 · 괄호</b>짧게 확인</div><span class="ar">→</span><div class="fb hot"><b>✍️ 직접 구현</b>함수 하나 완성</div><span class="ar">→</span><div class="fb"><b>📌 정리</b>세 줄 요약</div></div>
+<div class="md"><ul><li><strong>📚 더 알아보기</strong> (회색 상자) 는 눌러서 펼치는 깊은 내용입니다. <strong>몰라도 실습은 됩니다</strong> — 시간이 남을 때 읽으세요.</li><li>출력 칸의 <code>…</code> 는 컴퓨터 · 실행마다 다른 값입니다. <strong>여러분 화면의 값</strong> 을 보세요.</li><li>🎬 는 직접 조작하는 애니메이션, 📝 는 하루를 마치고 푸는 복습 워크시트입니다.</li></ul><h2>0. 실습 준비 — 언제 무엇을 준비하나</h2><p>자료는 모두 GitHub 저장소 <a href="https://github.com/imguru-mooc/bootcamp2/tree/main/MV-day1"><code>imguru-mooc/bootcamp2</code></a> 의 <strong><code>MV-day1</code></strong> 폴더에 있습니다. 폴더 이름의 앞 두 글자는 과목입니다 (<code>MV</code> = 머신비전 · 3교시 Step 5 의 표).</p><p>1 · 2교시에는 노트북에 아직 Ubuntu 가 없으므로 이 페이지를 <strong>강사 화면이나 휴대폰</strong> 으로 봅니다. 3교시에 설치가 끝나면 노트북의 Firefox 로 이 페이지를 열고, 그때부터 복사 버튼을 씁니다.</p><table>
+<thead><tr><th></th><th>무엇</th><th>언제</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>①</td><td><strong>설치 USB</strong> (Ubuntu 22.04 LTS Desktop · 강사 배포)</td><td>2교시</td><td>노트북에 Ubuntu 설치</td></tr>
+<tr><td>②</td><td><strong>브라우저</strong> — 이 페이지<br><a style="word-break:break-all" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/MV_Day1_guide.html">imguru-mooc.github.io/bootcamp2/MV-day1/MV_Day1_guide.html</a></td><td>3교시부터</td><td>읽기 · 복사 · 괄호 넣기 · 힌트</td></tr>
+<tr><td>③</td><td><strong>터미널</strong> (<code>Ctrl+Alt+T</code>)</td><td>3교시부터</td><td>명령 실행 · <code>vi</code> · <code>python3</code></td></tr>
+<tr><td>④</td><td><strong>자료 폴더</strong> <code>~/work/MV-day1</code></td><td>3교시에 <code>git</code> 으로 받음</td><td>빈칸 · 직접 구현 · 점검</td></tr>
+</tbody>
+</table><pre><code>~/work/MV-day1/
+├── MV_Day1_guide.html   📖 이 페이지
+├── animation.html       🎬 교시별 인터랙티브 애니메이션
+├── review_quiz.html     📝 복습 워크시트 (24문항)
+├── exercises/   ✏️ vi_mission.py · blank6.py · blank7.py · todo7.py · todo8.py — 여러분이 고치는 곳
+├── examples/    ▶ ex6a · ex6b · ex7a · ex7b · ex8a · ex8b — 그대로 실행
+├── checks/      🔎 check3 ~ check8 — 맞는지 확인
+├── data/mess/   5교시에 정리할 어질러진 폴더의 원본
+├── sysinfo.py   노트북 정보를 모으는 공통 도구
+├── LAPTOP.md    7교시에 만드는 파일
+└── ENV.md       8교시에 만드는 파일 (오늘의 결과물)
+</code></pre></div>
+</div>
+<div class="phead" id="p1"><div class="pno">1교시</div><div><h2>과정 안내 — 4주 동안 무엇을 만들고, 오늘은 어디까지 가나</h2><div class="pt">09:00–09:50 · 🧰 이 페이지</div></div></div><div class="goals"><b>학습 목표</b><ul><li>4주의 주차별 주제와 <strong>마지막에 만들 결과물</strong> 을 말할 수 있다</li><li>오늘 <strong>노트북만으로</strong> 무엇을 준비하는지 설명할 수 있다</li><li>노트북 작업 <strong>수칙 다섯 가지</strong> 를 지킬 수 있다</li></ul><div class="flow"><span>Step 1 로드맵</span> → <span>Step 2 오늘의 범위 · 팀</span> → <span>Step 3 노트북 수칙</span> → <span>괄호 1</span></div></div>
+<div class="anim">🎬 <b>애니메이션</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-1" target="_blank">D1-1 과정 안내</a> — 4주 로드맵과 오늘의 범위, 노트북 수칙을 한 장면씩 봅니다.</div>
+<div class="goal1"><b>🎯 이번 교시 한 문장</b> — 4주 뒤 <strong>카메라로 보고 스스로 집는 로봇팔</strong> 을 만들기 위해, 오늘은 그 코드를 쓸 <strong>내 노트북</strong> 부터 준비합니다.</div>
+<h3 class="step" id="p1s1">Step 1 — 4주 로드맵<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-1/1" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>로봇팔 과제는 <strong>보는 것 (비전) · 움직이는 것 (제어) · 판단하는 것 (AI)</strong> 이 한 번에 맞아야 돌아갑니다. 한 주에 하나씩 쌓고 마지막 주에 합칩니다. 지금 배우는 것이 어디에 쓰이는지 알면 덜 헤맵니다.</p></div>
+<div class="md"><table>
+<thead><tr><th>주차</th><th>기간</th><th>주제</th><th>주간 결과물</th></tr></thead>
+<tbody>
+<tr><td>1주</td><td>1/4–1/8</td><td><strong>머신비전</strong> — OpenCV · 깊이 카메라 · TensorRT · YOLO</td><td>비전 검사 스테이션</td></tr>
+<tr><td>2주</td><td>1/11–1/15</td><td><strong>다관절로봇</strong> — ROS 2 · 서보 · 기구학 · MoveIt 2</td><td>좌표 지정 Pick &amp; Place</td></tr>
+<tr><td>3주</td><td>1/18–1/22</td><td><strong>AI 다관절 로봇실무</strong> — 비전 기반 3D 파지</td><td>분류 적재 시스템</td></tr>
+<tr><td>4주</td><td>1/25–1/29</td><td><strong>로봇고급 프로젝트</strong> — 팀 프로젝트</td><td>시연 · 영상 · 보고서</td></tr>
+</tbody>
+</table><p>평가는 <strong>주간 평가 30% · 일일 과제 20% · 팀 프로젝트 40% · 출석 · 참여 10%</strong> 입니다. 일일 과제는 매일 8교시에 내고, <strong>기본 / 심화 / 도전</strong> 세 단계가 있습니다.</p><blockquote><p>💡 <strong>개발 방식은 4주 내내 하나</strong> — Ubuntu 의 터미널에서 <code>vi</code> 로 고치고 <code>python3</code> 로 실행합니다. 현장의 로봇 · 엣지 장비는 화면이 없는 경우가 많아, 터미널만으로 일하는 손이 그대로 쓰입니다.</p></blockquote></div>
+<h3 class="step" id="p1s2">Step 2 — 오늘의 범위와 팀<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-1/2" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>코드가 안 돌 때 원인이 <strong>노트북인지 · 보드인지 · 로봇인지</strong> 섞여 있으면 찾기 어렵습니다. 그래서 첫날은 노트북 하나만 두고, 여기까지는 확실히 된다는 바닥을 만듭니다.</p></div>
+<div class="md"><table>
+<thead><tr><th></th><th>오늘 하는 것</th><th>오늘 하지 않는 것</th></tr></thead>
+<tbody>
+<tr><td>컴퓨터</td><td>노트북에 Ubuntu 22.04 설치</td><td>Jetson 보드 설치 · 접속</td></tr>
+<tr><td>로봇</td><td>—</td><td>로봇팔 조립 · 전원 · 구동 (안전 수칙도 그날 함께)</td></tr>
+<tr><td>코드</td><td>vi · Python · OpenCV 로 그림 한 장</td><td>카메라 영상 · ROS 2</td></tr>
+</tbody>
+</table><p>팀을 정하고 서로의 노트북을 확인합니다. 설치는 각자 하지만 <strong>막히면 옆 사람의 화면과 비교</strong> 하는 것이 가장 빠릅니다. 팀에서 <strong>기록 담당</strong> 한 명이 '누가 어떤 오류를 만나 어떻게 풀었는지' 를 한 줄씩 적습니다.</p><table>
+<thead><tr><th>준비물</th><th>확인</th></tr></thead>
+<tbody>
+<tr><td>노트북 + <strong>전원 어댑터</strong></td><td>☐</td></tr>
+<tr><td>중요한 자료를 <strong>백업</strong> 했다 (2교시에 디스크를 건드린다)</td><td>☐</td></tr>
+<tr><td>Ubuntu 22.04 LTS Desktop 설치 USB (강사 배포 · 팀 안에서 돌려 씀)</td><td>☐</td></tr>
+<tr><td>교실 Wi-Fi 이름 · 비밀번호</td><td>☐</td></tr>
+</tbody>
+</table></div>
+<h3 class="step" id="p1s3">Step 3 — 노트북 수칙 다섯 가지<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-1/3" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>리눅스 터미널은 <strong>'정말 할까요?' 를 거의 묻지 않습니다.</strong> 한 줄이 그대로 실행되고, 지운 파일은 휴지통에 없습니다. 오늘부터 지키면 4주 동안 사고가 없습니다.</p></div>
+<div class="md"><table>
+<thead><tr><th>#</th><th>수칙</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>설치 전에 <strong>백업</strong>, 설치 중에는 <strong>전원 어댑터</strong></td><td>디스크를 나누거나 지우는 작업은 되돌릴 수 없음</td></tr>
+<tr><td>2</td><td><code>rm</code> 을 치기 전에 <strong><code>pwd</code> 와 <code>ls</code></strong> 로 어디인지 본다</td><td>휴지통이 없음 — 다른 폴더에서 지우면 끝</td></tr>
+<tr><td>3</td><td><code>sudo</code> 가 붙은 줄은 <strong>무슨 뜻인지 알고</strong> 친다</td><td>관리자 권한 — 시스템 전체가 바뀜</td></tr>
+<tr><td>4</td><td>인터넷의 명령을 <strong>읽지 않고 붙여 넣지 않는다</strong></td><td>버전이 다르거나 위험한 명령일 수 있음</td></tr>
+<tr><td>5</td><td>오류가 나면 창을 닫지 말고 <strong>마지막 줄부터 읽는다</strong></td><td>답의 대부분이 그 한 줄에 있음</td></tr>
+</tbody>
+</table><blockquote><p>⚠️ 프로그램이 멈추지 않거나 화면이 계속 흐르면 <strong><code>Ctrl+C</code></strong> 입니다. 터미널에서 가장 먼저 외울 키입니다.</p></blockquote></div>
+<section class="ex"><h3>✏️ 괄호 넣기 1 — 과정과 수칙</h3><p class="lead2">이번 교시 내용을 한 단락으로 정리한 글입니다. 글 속 빈칸에 <b>직접 입력</b> 하고 채점하세요 (이 페이지에서 바로). 막히면 칸 옆 💡 — 누를 때마다 단서가 하나씩 (찾을 곳 → 첫 글자 → 정답).</p><div class="bq" data-key="eyJhIjogW1si66i47Iug67mE7KCEIl0sIFsi7YSw66+464SQIl0sIFsidmkiLCAidmltIl0sIFsi67Cx7JeFIl0sIFsicHdkIl0sIFsiQ3RybCtDIiwgImN0cmwrYyIsICJDdHJsLUMiLCAiXkMiXV0sICJoIjogW1si8J+TjSBTdGVwIDEg7ZGcIMK3IDHso7wgwrcg7ZWc6riAIDTquIDsnpAiLCAi8J+UjiDquLDqs4TqsIAgJ+uztOuKlCcg6riw7IigIMK3IOuouCBfIF8gXyIsICLinIUg66i47Iug67mE7KCEIl0sIFsi8J+TjSBTdGVwIDEg8J+SoSDCtyDtlZzquIAgM+q4gOyekCIsICLwn5SOIOuqheugueydhCDsuZjripQg7LC9IMK3IO2EsCBfIF8iLCAi4pyFIO2EsOuvuOuEkCJdLCBbIvCfk40gU3RlcCAxIPCfkqEgwrcg7JiB7Ja0IDLquIDsnpAiLCAi8J+UjiDthLDrr7jrhJAg7Y647KeR6riwIMK3IHYgXyIsICLinIUgdmkiXSwgWyLwn5ONIFN0ZXAgMyDtkZwgMeuyiCDCtyDtlZzquIAgMuq4gOyekCIsICLwn5SOIOuzteyCrO2VtCDrlLDroZwg67O06rSAIMK3IOuwsSBfIiwgIuKchSDrsLHsl4UiXSwgWyLwn5ONIFN0ZXAgMyDtkZwgMuuyiCDCtyDsmIHslrQgM+q4gOyekCIsICLwn5SOIHByaW50IHdvcmtpbmcgZGlyZWN0b3J5IMK3IHAgXyBfIiwgIuKchSBwd2QiXSwgWyLwn5ONIFN0ZXAgMyDimqDvuI8gwrcg7YKkIOyhsO2VqSIsICLwn5SOIEN0cmwrXyIsICLinIUgQ3RybCtDIl1dfQ=="><p>이 과정은 4주이며 1주차의 주제는 <input size="8" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 모든 실습은 Ubuntu 의 <input size="6" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 에서 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 로 코드를 고치고 python3 로 실행하는 방식으로 한다.</p><p>설치 전에는 중요한 자료를 <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 한다. 터미널에서 지운 파일은 휴지통에 없으므로 rm 을 치기 전에 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 와 ls 로 지금 어디인지 확인한다. 실행 중인 프로그램을 멈추는 키는 <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다.</p><div><button class="main" type="button">채점</button><button class="reset" type="button">다시</button><span class="sc"></span></div><div class="hints"></div></div></section>
+<div class="summary"><b>📌 정리 — 세 줄 요약</b><ul><li>4주 = <strong>머신비전 → 다관절로봇 → AI 다관절 로봇실무 → 프로젝트</strong></li><li>오늘은 <strong>노트북 한 대</strong> — 여기까지는 확실히 되는 바닥을 만든다</li><li><strong>백업 · pwd · sudo 는 알고 · 읽고 붙이기 · 마지막 줄부터</strong></li></ul></div>
+<div class="phead" id="p2"><div class="pno">2교시</div><div><h2>Ubuntu 22.04 LTS 설치 1 — USB 로 부팅해 노트북에 설치하기</h2><div class="pt">10:00–10:50 · 🧰 노트북 · 전원 어댑터 · 설치 USB</div></div></div><div class="goals"><b>학습 목표</b><ul><li>설치 USB 로 노트북을 <strong>부팅</strong> 할 수 있다</li><li><strong>설치 형식</strong> (디스크 전체 / Windows 와 함께) 의 차이와 위험을 말할 수 있다</li><li>정해진 규칙대로 <strong>컴퓨터 이름 · 사용자 이름</strong> 을 만들고 설치를 끝낼 수 있다</li></ul><div class="flow"><span>Step 1 설치 전 점검</span> → <span>Step 2 USB 부팅</span> → <span>Step 3 설치 화면 8단계</span> → <span>괄호 2</span></div></div>
+<div class="anim">🎬 <b>애니메이션</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-2" target="_blank">D1-2 Ubuntu 설치</a> — 내 노트북의 부팅 메뉴 키를 눌러 보고, 설치 화면 여덟 장을 미리 넘겨 봅니다.</div>
+<div class="goal1"><b>🎯 이번 교시 한 문장</b> — 노트북을 설치 USB 로 부팅해 <strong>Ubuntu 22.04 LTS 를 설치</strong> 하고, 내 계정으로 처음 로그인합니다.</div>
+<div class="md"><blockquote><p>⚠️ <strong>설치는 되돌릴 수 없습니다.</strong> 설치 형식에서 '디스크를 지우고 설치' 를 고르면 노트북의 Windows 와 모든 파일이 사라집니다. <strong>Step 3 의 5번 화면에서는 반드시 강사의 안내를 듣고</strong> 고릅니다. 백업하지 않은 자료가 있으면 지금 손을 드세요.</p></blockquote></div>
+<h3 class="step" id="p2s1">Step 1 — 설치 전 점검<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-2/1" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>설치가 중간에 멈추는 원인은 대부분 <strong>전원 · 네트워크 · 디스크 암호화</strong> 셋 중 하나입니다. 시작하기 전에 2분만 확인하면 30분을 아낍니다. 그리고 왜 Ubuntu <strong>22.04</strong> 인가 — 2주차에 쓰는 <strong>ROS 2 Humble 이 22.04 용</strong> 이고, 나중에 쓸 Jetson 보드의 JetPack 6 도 22.04 기반이라 오늘 익힌 명령을 그대로 씁니다.</p></div>
+<div class="md"><table>
+<thead><tr><th>#</th><th>확인할 것</th><th>왜</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>전원 어댑터</strong> 를 꽂았다</td><td>설치 중 배터리가 꺼지면 디스크가 깨진 상태로 남음</td></tr>
+<tr><td>2</td><td>중요한 자료를 <strong>백업</strong> 했다 (USB · 클라우드)</td><td>설치 형식에 따라 디스크 전체가 지워짐</td></tr>
+<tr><td>3</td><td>교실 <strong>Wi-Fi 이름 · 비밀번호</strong> 를 안다</td><td>설치 중 드라이버 · 이후 도구 설치에 필요</td></tr>
+<tr><td>4</td><td>(Windows 를 남기는 경우) <strong>BitLocker 를 해제</strong> 하고 <strong>빠른 시작을 껐다</strong></td><td>암호화된 디스크는 설치 프로그램이 나눌 수 없음</td></tr>
+<tr><td>5</td><td>저장 공간이 <strong>50 GB 이상</strong> 비어 있다</td><td>Ubuntu + ROS 2 + 실습 자료</td></tr>
+</tbody>
+</table></div>
+<details class="more"><summary>📚 더 알아보기 — Windows 를 남길 때 — BitLocker 해제와 빠른 시작 끄기 (눌러서 펼치기 · 몰라도 실습은 됩니다)</summary>
+<div class="md"><p><strong>BitLocker 확인</strong> — Windows 의 '설정 → 개인 정보 및 보안 → 장치 암호화' 에서 <strong>끔</strong> 으로 바꾸고 암호 해독이 끝날 때까지 기다립니다 (수십 분 걸릴 수 있어, 가능하면 전날 해 둡니다).</p><p><strong>빠른 시작 끄기</strong> — '제어판 → 전원 옵션 → 전원 단추 작동 설정 → 현재 사용할 수 없는 설정 변경' 에서 '빠른 시작 켜기' 의 체크를 풉니다. 켜 두면 Windows 가 디스크를 잠근 채 꺼져서 Ubuntu 에서 Windows 파티션을 열 수 없습니다.</p><p>두 OS 를 함께 쓰면 전원을 켤 때 <strong>GRUB</strong> 메뉴가 나와 Ubuntu 와 Windows 중 하나를 고르게 됩니다.</p></div>
+</details>
+<h3 class="step" id="p2s2">Step 2 — 설치 USB 로 부팅하기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-2/2" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>노트북은 보통 내장 디스크로 부팅합니다. USB 로 부팅하려면 전원을 켜는 순간 <strong>부팅 메뉴 키</strong> 를 눌러 'USB 로 시작하라' 고 알려 줘야 합니다. 키는 제조사마다 다릅니다.</p></div>
+<div class="md"><ol><li>노트북을 <strong>완전히 끈</strong> 뒤 설치 USB 를 꽂습니다.</li><li>전원 버튼을 누르자마자 아래 표의 <strong>부팅 메뉴 키를 톡톡 여러 번</strong> 누릅니다.</li><li>목록에서 <strong>USB</strong> (이름에 UEFI · USB · 제조사 이름이 보임) 를 고르고 Enter.</li><li>검은 화면의 GRUB 메뉴에서 <strong>Try or Install Ubuntu</strong> 를 고르고 Enter.</li></ol><table>
+<thead><tr><th>제조사</th><th>부팅 메뉴 키 (흔한 값)</th><th>안 되면</th></tr></thead>
+<tbody>
+<tr><td>삼성</td><td><code>F10</code> 또는 <code>Esc</code></td><td><code>F2</code> 로 BIOS 에 들어가 Boot 순서에서 USB 를 위로</td></tr>
+<tr><td>LG</td><td><code>F10</code></td><td><code>F2</code> 로 BIOS</td></tr>
+<tr><td>Lenovo</td><td><code>F12</code> (또는 옆면 Novo 버튼)</td><td><code>F2</code> / <code>Fn+F2</code></td></tr>
+<tr><td>HP</td><td><code>F9</code> (또는 <code>Esc</code> 뒤 <code>F9</code>)</td><td><code>F10</code> 으로 BIOS</td></tr>
+<tr><td>Dell</td><td><code>F12</code></td><td><code>F2</code> 로 BIOS</td></tr>
+<tr><td>ASUS</td><td><code>Esc</code> 또는 <code>F8</code></td><td><code>F2</code> 로 BIOS</td></tr>
+<tr><td>MSI</td><td><code>F11</code></td><td><code>Del</code> 로 BIOS</td></tr>
+</tbody>
+</table><p>키는 기종에 따라 다를 수 있습니다. 표대로 안 되면 화면 아래에 잠깐 보이는 안내 문구를 읽거나 강사를 부릅니다.</p><blockquote><p>💡 Windows 로 그냥 부팅돼 버렸다면 — Windows 에서 <strong>Shift 를 누른 채 '다시 시작'</strong> → '장치 사용' → USB 를 고르면 됩니다.</p></blockquote></div>
+<h3 class="step" id="p2s3">Step 3 — 설치 화면 8단계<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-2/3" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>설치 프로그램은 여덟 개의 화면을 차례로 보여 줍니다. 대부분 그대로 넘기면 되지만 <strong>언어 (1번) · 설치 형식 (5번) · 계정 (7번)</strong> 세 곳은 4주 내내 영향을 줍니다.</p></div>
+<div class="md"><table>
+<thead><tr><th>#</th><th>화면</th><th>고를 것</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Welcome</td><td>왼쪽에서 <strong>English</strong> → <strong>Install Ubuntu</strong></td><td>홈 폴더 이름이 <code>Desktop</code> · <code>Downloads</code> 처럼 영어가 되어 터미널에서 치기 쉽다. 한글 입력은 3교시에 따로 추가</td></tr>
+<tr><td>2</td><td>Keyboard layout</td><td><strong>Korean</strong> → <strong>Korean (101/104 key compatible)</strong></td><td>한/영 키가 있는 자판</td></tr>
+<tr><td>3</td><td>Wireless</td><td>교실 Wi-Fi 에 연결</td><td>드라이버와 이후 설치에 필요</td></tr>
+<tr><td>4</td><td>Updates and other software</td><td><strong>Normal installation</strong> · <strong>Install third-party software …</strong> 체크 · Download updates … 는 체크 해제</td><td>그래픽 · Wi-Fi 드라이버를 함께 설치. 업데이트는 3교시에 따로 (설치 시간 단축)</td></tr>
+<tr><td>5</td><td><strong>Installation type</strong></td><td>⚠️ <strong>강사 안내대로</strong> — <em>Erase disk and install Ubuntu</em> (디스크 전체) 또는 <em>Install Ubuntu alongside Windows Boot Manager</em> (Windows 유지)</td><td>디스크 전체는 <strong>모든 자료 삭제</strong>. 함께 설치는 다음 화면에서 경계를 끌어 Ubuntu 에 50 GB 이상</td></tr>
+<tr><td>6</td><td>Where are you?</td><td><strong>Seoul</strong></td><td>시간대</td></tr>
+<tr><td>7</td><td>Who are you?</td><td>Your name: 영문 이름 · Computer's name: <code>nb-조-번호</code> (예: <code>nb-3-2</code>) · Username: <strong>영문 소문자</strong> (예: <code>gildong</code>) · Password 직접 정하기 · <em>Require my password to log in</em></td><td>컴퓨터 이름이 프롬프트에 보여 누구의 노트북인지 안다. 사용자 이름에 한글 · 공백 · 대문자를 쓰면 경로가 깨진다</td></tr>
+<tr><td>8</td><td>설치 진행 (15~20분)</td><td>기다린 뒤 <strong>Restart Now</strong> → 'Please remove the installation medium, then press ENTER' 가 나오면 <strong>USB 를 뽑고 Enter</strong></td><td>USB 를 꽂은 채면 다시 설치 화면으로 부팅</td></tr>
+</tbody>
+</table><p><strong>파일이 복사되는 동안</strong> — 1교시의 노트북 수칙 다섯 가지를 서로 물어보고, 🎬 애니메이션 D1-3 으로 다음 교시의 명령을 미리 봅니다. 설치 USB 는 다 쓴 사람이 팀의 다음 사람에게 넘깁니다.</p><blockquote><p>⚠️ <strong>로그인 암호는 잊지 않을 것으로 직접 정합니다.</strong> <code>sudo</code> 를 쓸 때마다 물어봅니다. 터미널에서는 암호를 쳐도 <strong>화면에 아무것도 보이지 않는 것이 정상</strong> 입니다.</p></blockquote><table>
+<thead><tr><th>증상</th><th>원인 · 해결</th></tr></thead>
+<tbody>
+<tr><td>부팅 메뉴에 USB 가 안 보임</td><td>다른 USB 포트 (USB 2.0 · 본체 직결) 에 꽂기 · BIOS 에서 USB Boot 허용</td></tr>
+<tr><td>Try or Install Ubuntu 뒤 검은 화면에서 멈춤</td><td>GRUB 메뉴에서 <strong>Ubuntu (safe graphics)</strong> 를 고르기 (외장 그래픽 노트북에서 흔함)</td></tr>
+<tr><td>5번 화면에 'alongside Windows' 가 없음</td><td>BitLocker 가 켜져 있거나 빠른 시작으로 디스크가 잠김 → Step 1 의 '더 알아보기'</td></tr>
+<tr><td>Wi-Fi 목록이 비어 있음</td><td>일단 건너뛰고 설치 → 3교시에 휴대폰 USB 테더링으로 연결해 드라이버 설치</td></tr>
+</tbody>
+</table></div>
+<section class="ex"><h3>✏️ 괄호 넣기 2 — Ubuntu 설치</h3><p class="lead2">이번 교시 내용을 한 단락으로 정리한 글입니다. 글 속 빈칸에 <b>직접 입력</b> 하고 채점하세요 (이 페이지에서 바로). 막히면 칸 옆 💡 — 누를 때마다 단서가 하나씩 (찾을 곳 → 첫 글자 → 정답).</p><div class="bq" data-key="eyJhIjogW1siMjIuMDQiXSwgWyJIdW1ibGUiLCAiaHVtYmxlIl0sIFsi7KCE7JuQIl0sIFsi67Cx7JeFIl0sIFsiVHJ5Il0sIFsiRXJhc2UiLCAiZXJhc2UiXSwgWyLshozrrLjsnpAiXSwgWyJVU0IiLCAidXNiIl1dLCAiaCI6IFtbIvCfk40gMuq1kOyLnCDsoJzrqqkgwrcg7Iir7J6QIiwgIvCflI4g4pah4pahLjA0IiwgIuKchSAyMi4wNCJdLCBbIvCfk40gU3RlcCAxIOyZnCDtlZjrgpjsmpQgwrcg7JiB7Ja0IDbquIDsnpAiLCAi8J+UjiBST1MgMiDrsLDtj6ztjJAg7J2066aEIMK3IEggXyBfIF8gXyBfIiwgIuKchSBIdW1ibGUiXSwgWyLwn5ONIFN0ZXAgMSDtkZwgMeuyiCDCtyDtlZzquIAgMuq4gOyekCIsICLwn5SOIOuwsO2EsOumrOqwgCDqurzsp4Dsp4Ag7JWK6rKMIMK3IOyghCBfIiwgIuKchSDsoITsm5AiXSwgWyLwn5ONIFN0ZXAgMSDtkZwgMuuyiCDCtyDtlZzquIAgMuq4gOyekCIsICLwn5SOIOuzteyCrO2VtCDrlLDroZwg67O06rSAIMK3IOuwsSBfIiwgIuKchSDrsLHsl4UiXSwgWyLwn5ONIFN0ZXAgMiDsiJzshJwgNOuyiCDCtyDsmIHslrQgM+q4gOyekCIsICLwn5SOICfsi5zrj4TtlZjri6QnIMK3IFQgXyBfIiwgIuKchSBUcnkiXSwgWyLwn5ONIFN0ZXAgMyDtkZwgNeuyiCDCtyDsmIHslrQgNeq4gOyekCIsICLwn5SOICfsp4DsmrDri6QnIMK3IEUgXyBfIF8gXyIsICLinIUgRXJhc2UiXSwgWyLwn5ONIFN0ZXAgMyDtkZwgN+uyiCDCtyDtlZzquIAgM+q4gOyekCIsICLwn5SOIOuMgOusuOyekOydmCDrsJjrjIAgwrcg7IaMIF8gXyIsICLinIUg7IaM66y47J6QIl0sIFsi8J+TjSBTdGVwIDMg7ZGcIDjrsoggwrcg7JiB7Ja0IDPquIDsnpAiLCAi8J+UjiDshKTsuZjsl5Ag7JO0IOunpOyytCIsICLinIUgVVNCIl1dfQ=="><p>이 과정이 Ubuntu <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> LTS 를 쓰는 이유는 2주차에 쓰는 ROS 2 <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이 이 버전용이기 때문이다. 설치 전에는 노트북에 <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 어댑터를 꽂고 중요한 자료를 <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 한다.</p><p>설치 USB 로 부팅한 뒤 GRUB 메뉴에서 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> or Install Ubuntu 를 고른다. 설치 형식에서 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> disk 를 고르면 노트북의 모든 자료가 지워진다. 사용자 이름은 영문 <input size="6" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 로 만들고, 설치가 끝나면 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 를 뽑고 Enter 를 누른다.</p><div><button class="main" type="button">채점</button><button class="reset" type="button">다시</button><span class="sc"></span></div><div class="hints"></div></div></section>
+<div class="summary"><b>📌 정리 — 세 줄 요약</b><ul><li>22.04 를 쓰는 이유 = <strong>ROS 2 Humble · JetPack 6 과 같은 기반</strong></li><li><strong>설치 형식 (5번 화면)</strong> 은 강사 안내대로 — 디스크 전체는 모든 자료 삭제</li><li>언어는 <strong>English</strong>, 사용자 이름은 <strong>영문 소문자</strong>, 끝나면 <strong>USB 를 뽑고 Enter</strong></li></ul></div>
+<div class="phead" id="p3"><div class="pno">3교시</div><div><h2>Ubuntu 설치 2 — 첫 부팅 · 필수 도구 · 자료 받기</h2><div class="pt">11:00–11:50 · 🧰 노트북 터미널 · <code>check3</code></div></div></div><div class="goals"><b>학습 목표</b><ul><li>터미널을 열고 <strong>내 노트북이 무엇인지</strong> 명령으로 확인할 수 있다</li><li><code>apt</code> 로 4주 동안 쓸 <strong>필수 도구</strong> 를 설치할 수 있다</li><li><strong>git</strong> 으로 강의 저장소에서 오늘의 폴더만 받아 쓰고, 새로 올라온 자료를 이어 받을 수 있다</li></ul><div class="flow"><span>Step 1 첫 로그인 · 터미널</span> → <span>Step 2 apt · 필수 도구</span> → <span>Step 3 git 으로 받기</span> → <span>Step 4 자료 쓰기 · 점검 3</span> → <span>Step 5 이어 받기</span> → <span>괄호 3</span></div></div>
+<div class="anim">🎬 <b>애니메이션</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-3" target="_blank">D1-3 첫 설정 · 자료 받기</a> — apt 두 걸음과, 자료가 GitHub → 원본 → 사본으로 오는 길을 봅니다.</div>
+<div class="md"><blockquote><p>🌐 <strong>먼저 이 페이지를 노트북에서 엽니다</strong> — 첫 로그인과 Wi-Fi 연결이 끝나면 왼쪽 독의 <strong>Firefox</strong> (주황색 아이콘) 를 열고 주소를 칩니다.<br><code>imguru-mooc.github.io/bootcamp2/MV-day1/MV_Day1_guide.html</code><br>그때부터 명령 칸의 <strong>복사</strong> 버튼을 씁니다.</p></blockquote></div>
+<div class="goal1"><b>🎯 이번 교시 한 문장</b> — 새로 깐 Ubuntu 에 <strong>필수 도구를 설치</strong> 하고 <strong><code>check3.py</code> 를 통과</strong> 합니다.</div>
+<h3 class="step" id="p3s1">Step 1 — 첫 로그인과 터미널<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-3/1" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>처음 로그인하면 안내 창이 몇 개 뜹니다. 모두 건너뛰어도 됩니다. 그다음부터 4주 동안 가장 많이 쓰는 창은 <strong>터미널</strong> 입니다. 여는 법 · 복사 · 붙여 넣기부터 손에 붙입니다.</p></div>
+<div class="md"><table>
+<thead><tr><th>처음 뜨는 창</th><th>고를 것</th></tr></thead>
+<tbody>
+<tr><td>Online Accounts</td><td><strong>Skip</strong></td></tr>
+<tr><td>Ubuntu Pro / Livepatch</td><td><strong>Skip for now</strong> → Next</td></tr>
+<tr><td>Help improve Ubuntu</td><td>No, don't send system info → Next</td></tr>
+<tr><td>Privacy (Location)</td><td>끈 채로 Next → <strong>Done</strong></td></tr>
+<tr><td>Software Updater 알림 (나중에 뜸)</td><td><strong>Remind Me Later</strong> — 업데이트는 Step 2 에서 터미널로</td></tr>
+</tbody>
+</table><table>
+<thead><tr><th>하고 싶은 일</th><th>키</th></tr></thead>
+<tbody>
+<tr><td>터미널 열기</td><td><code>Ctrl+Alt+T</code></td></tr>
+<tr><td>터미널에서 복사 / 붙여 넣기</td><td><code>Ctrl+Shift+C</code> / <code>Ctrl+Shift+V</code> (브라우저의 <code>Ctrl+C</code> 와 다름)</td></tr>
+<tr><td>실행 중인 명령 멈추기</td><td><code>Ctrl+C</code></td></tr>
+<tr><td>앞에 친 명령 다시 불러오기 / 이름 자동 완성</td><td><code>↑</code> / <code>Tab</code></td></tr>
+<tr><td>터미널 탭 추가 / 글자 크게</td><td><code>Ctrl+Shift+T</code> / <code>Ctrl+Shift++</code></td></tr>
+</tbody>
+</table></div>
+<div class="ftitle">⌨ 터미널에서 — 한 줄씩</div><div class="cmd "><pre>lsb_release -ds                  <span class="c"># 어떤 OS 인가</span>
+uname -m                         <span class="c"># CPU 종류</span>
+uname -r                         <span class="c"># 리눅스 커널 버전</span>
+free -h | head -2                <span class="c"># 메모리</span>
+df -h / | tail -1                <span class="c"># 디스크 — 전체 · 사용 · 남은 양</span>
+whoami; hostname                 <span class="c"># 내 사용자 이름 · 컴퓨터 이름</span></pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 모양 — 숫자는 노트북마다 다릅니다</span><pre class="out">Ubuntu 22.04.… LTS
+x86_64
+6.….…-…-generic
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       …
+/dev/nvme0n1p… …G  …G  …G  …% /
+gildong
+nb-3-2</pre></div>
+<div class="xplt">📖 출력 읽는 법</div><table class="xpl"><tr><th>출력</th><th>이렇게 읽는다</th></tr><tr><td>Ubuntu 22.04.… LTS</td><td>LTS = 5년 지원판. 뒤의 셋째 숫자는 달라도 된다</td></tr><tr><td>x86_64</td><td>인텔 · AMD 계열 64비트 CPU. 휴대폰이나 Jetson 같은 ARM 기기에서는 <code>aarch64</code> 로 나온다</td></tr><tr><td>… % /</td><td><code>/</code> 가 Ubuntu 가 깔린 곳. 남은 양이 20 GB 아래면 강사에게</td></tr><tr><td>gildong · nb-3-2</td><td>프롬프트 <code>gildong@nb-3-2:~$</code> 의 두 조각 — 누가 · 어느 컴퓨터에서</td></tr></table>
+<details class="more"><summary>📚 더 알아보기 — 터미널이 처음이라면 — 꼭 쓰는 명령 열 개 (눌러서 펼치기 · 몰라도 실습은 됩니다)</summary>
+<div class="md"><table>
+<thead><tr><th>명령</th><th>하는 일</th><th>예</th></tr></thead>
+<tbody>
+<tr><td><code>pwd</code></td><td>지금 있는 폴더</td><td><code>/home/gildong</code></td></tr>
+<tr><td><code>ls -l</code></td><td>파일 목록 (자세히)</td><td><code>ls -l ~/work</code></td></tr>
+<tr><td><code>cd 폴더</code></td><td>폴더 이동 (<code>cd</code> 만 치면 홈, <code>cd ..</code> 는 위로)</td><td><code>cd ~/work/MV-day1</code></td></tr>
+<tr><td><code>mkdir -p 폴더</code></td><td>폴더 만들기</td><td><code>mkdir -p ~/work</code></td></tr>
+<tr><td><code>cat 파일</code></td><td>파일 내용 보기</td><td><code>cat LAPTOP.md</code></td></tr>
+<tr><td><code>less 파일</code></td><td>긴 파일을 넘겨 보기 (<code>q</code> 로 나감)</td><td></td></tr>
+<tr><td><code>cp 원본 사본</code></td><td>복사 (<code>-r</code> 폴더째)</td><td></td></tr>
+<tr><td><code>mv 옛이름 새이름</code></td><td>이동 · 이름 바꾸기</td><td></td></tr>
+<tr><td><code>rm 파일</code></td><td><strong>지우기 — 휴지통이 없다</strong></td><td></td></tr>
+<tr><td><code>man 명령</code></td><td>설명서 (<code>q</code> 로 나감)</td><td><code>man ls</code></td></tr>
+</tbody>
+</table><p><code>~</code> 는 내 홈 폴더 (<code>/home/사용자이름</code>) 의 줄임입니다.</p></div>
+</details>
+<h3 class="step" id="p3s2">Step 2 — <code>apt</code> 로 필수 도구 설치하기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-3/2" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>Ubuntu 는 프로그램을 <strong>패키지</strong> 로 설치합니다. <code>apt update</code> 는 '무엇을 받을 수 있는지' 목록을 새로 받는 것이고, <code>apt install</code> 이 실제 설치입니다. 갓 설치한 Ubuntu 에는 <code>vim</code> · <code>git</code> 이 없거나 최소판뿐이라 지금 한 번에 넣습니다.</p></div>
+<div class="ftitle">⌨ 터미널에서 — sudo 는 로그인 암호를 묻습니다 (쳐도 화면에 안 보이는 것이 정상)</div><div class="cmd "><pre>sudo apt update                                   <span class="c"># 패키지 목록 새로 받기</span>
+sudo apt install -y vim git curl universal-ctags tree htop python3-pip python3-venv
+vim --version | head -1; git --version             <span class="c"># 설치됐는지 확인</span></pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 모양</span><pre class="out">… packages can be upgraded. Run 'apt list --upgradable' to see them.
+…
+Setting up vim (2:8.2.…) …
+VIM - Vi IMproved 8.2 (…)
+git version 2.34.…</pre></div>
+<div class="xplt">🔍 도구 풀이 — 무엇에 쓰나</div><table class="xpl"><tr><th>패키지</th><th>쓰임</th></tr><tr><td>vim</td><td>터미널 편집기 (4교시). <code>vi</code> 라고 쳐도 이것이 실행된다</td></tr><tr><td>git</td><td>작업 기록 · 자료 받기 (오늘 Step 3 · 8교시)</td></tr><tr><td>curl</td><td>주소로 내려받기</td></tr><tr><td>universal-ctags</td><td>소스에서 정의로 점프 (7교시)</td></tr><tr><td>tree · htop</td><td>폴더 구조 보기 · 프로세스 보기</td></tr><tr><td>python3-pip · python3-venv</td><td>Python 패키지 설치 · 가상환경 (6교시)</td></tr></table>
+<div class="md"><blockquote><p>💡 <strong>전체 업데이트 (<code>sudo apt -y upgrade</code>) 는 오늘 수업 뒤</strong> 에 합니다. 수백 MB 를 받느라 교실 Wi-Fi 가 느려지기 때문입니다. 집에서 전원을 꽂고 한 번 실행한 뒤 재부팅하세요. <strong>ROS 2 설치는 2주차 Day 6</strong> 에 함께 합니다 — 미리 하지 않아도 됩니다.</p></blockquote></div>
+<details class="more"><summary>📚 더 알아보기 — 한글 입력 추가하기 (설치 언어를 English 로 골랐을 때) (눌러서 펼치기 · 몰라도 실습은 됩니다)</summary>
+<div class="md"><ol><li><strong>Settings → Region &amp; Language → Manage Installed Languages</strong> — 처음 열면 언어 지원을 설치하겠냐고 묻습니다. Install. 그다음 <em>Install / Remove Languages…</em> 에서 <strong>Korean</strong> 을 체크하고 Apply.</li><li>로그아웃 후 다시 로그인합니다.</li><li><strong>Settings → Keyboard → Input Sources → +</strong> → Korean → <strong>Korean (Hangul)</strong> 을 추가하고, 그냥 'Korean' 은 지웁니다.</li><li>화면 오른쪽 위의 입력기 표시를 눌러 Hangul 로 바꾸면 <code>Shift+Space</code> 로 한/영이 바뀝니다. 한/영 키를 쓰려면 입력기 표시 → Setup → Hangul Toggle Key 에 <code>Hangul</code> 을 추가합니다.</li></ol><p>목록에 Korean (Hangul) 이 없으면 <code>sudo apt install -y ibus-hangul</code> 뒤 다시 로그인합니다. 터미널 명령과 코드는 모두 영문이므로 오늘 실습은 한글 입력 없이도 됩니다.</p></div>
+</details>
+<details class="more"><summary>📚 더 알아보기 — Windows 와 함께 깔았더니 Windows 의 시계가 9시간 어긋난다 (눌러서 펼치기 · 몰라도 실습은 됩니다)</summary>
+<div class="md"><p>Ubuntu 는 메인보드 시계를 UTC 로, Windows 는 한국 시간으로 읽기 때문입니다. Ubuntu 가 Windows 방식에 맞추도록 한 줄을 실행합니다.</p><pre><code>timedatectl set-local-rtc 1 --adjust-system-clock</code></pre></div>
+</details>
+<h3 class="step" id="p3s3">Step 3 — git 으로 오늘의 폴더 받기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-3/3" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>강의 자료는 <strong>GitHub 저장소</strong> 에 있습니다. 웹에서 파일을 하나씩 내려받으면 빠뜨리기 쉽고, 강사가 고친 것을 다시 받기도 번거롭습니다. <strong>git</strong> 으로 받으면 폴더째 한 번에 오고, 내일은 <strong>바뀐 것만</strong> 이어서 받습니다.</p></div>
+<div class="flowt">🧭 자료가 오는 길 — 원본과 사본을 나눈다</div><div class="flow2"><div class="fb"><b>☁ GitHub</b>imguru-mooc/bootcamp2</div><span class="ar">→</span><div class="fb"><b>git clone · pull</b>인터넷으로 받기</div><span class="ar">→</span><div class="fb"><b>📦 ~/bootcamp2</b>원본 — 고치지 않는다</div><span class="ar">→</span><div class="fb"><b>cp -r</b>복사</div><span class="ar">→</span><div class="fb hot"><b>✏️ ~/work/MV-day1</b>사본 — 여기서 작업</div></div>
+<div class="ftitle">⌨ 터미널에서 — 한 줄씩 치며 무엇이 나오는지 봅니다</div><div class="cmd "><pre>cd ~
+git clone --depth 1 --filter=blob:none --sparse https://github.com/imguru-mooc/bootcamp2.git
+cd ~/bootcamp2
+git sparse-checkout set MV-day1       <span class="c"># 20일 가운데 오늘의 폴더만 꺼낸다</span>
+ls                                    <span class="c"># MV-day1 이 보이면 성공</span>
+
+mkdir -p ~/work                       <span class="c"># 작업할 곳을 만들고</span>
+cp -r MV-day1 ~/work/                 <span class="c"># 오늘의 폴더를 복사한다</span>
+cd ~/work/MV-day1 &amp;&amp; tree -L 1</pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 모양</span><pre class="out">Cloning into 'bootcamp2'...
+remote: Enumerating objects: …, done.
+…
+MV-day1                               ← README.md 가 함께 보여도 됩니다
+.
+├── MV_Day1_guide.html
+├── README.md
+├── animation.html
+├── checks
+├── data
+├── examples
+├── exercises
+├── jacommon.py
+├── review_quiz.html
+└── sysinfo.py</pre></div>
+<div class="xplt">🔍 명령 풀이</div><table class="xpl"><tr><th>부분</th><th>무슨 뜻인가</th></tr><tr><td>git clone 주소</td><td>저장소를 <strong>처음</strong> 내려받는다 — 주소의 마지막 이름으로 폴더 (<code>bootcamp2</code>) 가 생긴다</td></tr><tr><td>--depth 1</td><td>지난 기록은 빼고 <strong>최신 모습만</strong> — 내려받는 양이 줄어든다</td></tr><tr><td>--filter=blob:none --sparse</td><td>파일 내용은 미루고, <strong>꺼내겠다고 한 폴더만</strong> 받는다</td></tr><tr><td>git sparse-checkout set MV-day1</td><td>꺼낼 폴더를 정한다 — 이때 <code>MV-day1</code> 의 파일이 내려온다</td></tr><tr><td>cp -r MV-day1 ~/work/</td><td>폴더째 (<code>-r</code>) 복사 — <strong>고치는 것은 늘 사본</strong> 이라 원본은 깨끗하게 남는다</td></tr></table>
+<div class="md"><table>
+<thead><tr><th>나온 글자</th><th>원인 · 해결</th></tr></thead>
+<tbody>
+<tr><td><code>git: command not found</code></td><td>Step 2 를 건너뛰었다 → <code>sudo apt install -y git</code></td></tr>
+<tr><td><code>Could not resolve host: github.com</code></td><td>인터넷이 끊겼다 → Wi-Fi 확인 · <code>ping -c 2 github.com</code></td></tr>
+<tr><td><code>destination path 'bootcamp2' already exists</code></td><td>이미 받았다 → clone 은 건너뛰고 <code>cd ~/bootcamp2</code> 부터 이어서</td></tr>
+<tr><td><code>Username for 'https://github.com':</code></td><td>주소에 오타가 있다 (공개 저장소라 로그인은 필요 없다) → <code>Ctrl+C</code> 뒤 주소를 다시 확인</td></tr>
+<tr><td><code>not a git repository</code></td><td><code>~/bootcamp2</code> 밖에서 쳤다 → <code>cd ~/bootcamp2</code></td></tr>
+<tr><td>교실 인터넷이 안 될 때</td><td>강사의 USB 에서 <code>MV-day1</code> 폴더를 <code>~/work</code> 아래로 복사 — 이후 실습은 똑같다</td></tr>
+</tbody>
+</table></div>
+<details class="more"><summary>📚 더 알아보기 — 저장소 전체를 받고 싶다면 · 받은 폴더를 웹에서 먼저 보고 싶다면 (눌러서 펼치기 · 몰라도 실습은 됩니다)</summary>
+<div class="md"><p>20일의 자료를 모두 보려면 <code>cd ~/bootcamp2 &amp;&amp; git sparse-checkout disable</code> 을 칩니다. 다시 오늘 것만 두려면 <code>git sparse-checkout set MV-day1</code> 입니다.</p><p>웹에서는 <a href="https://github.com/imguru-mooc/bootcamp2/tree/main/MV-day1">저장소의 MV-day1 폴더</a> 를 열면 파일 목록이 보입니다. 단, GitHub 화면에서 HTML 파일을 누르면 페이지가 아니라 <strong>소스 글자</strong> 가 나옵니다. 페이지로 보려면 위쪽의 가이드 주소를 쓰세요.</p></div>
+</details>
+<h3 class="step" id="p3s4">Step 4 — 받은 자료 쓰기와 점검 3<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-3/4" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>폴더에 무엇이 있고 어떻게 쓰는지 알면 하루가 편합니다. 쓰는 법은 셋뿐입니다 — <strong>열어 본다 (HTML) · 고친다 (vi) · 실행한다 (python3)</strong>. 명령은 늘 <code>~/work/MV-day1</code> 안에서 칩니다.</p></div>
+<div class="md"><table>
+<thead><tr><th>무엇</th><th>이렇게 쓴다</th><th>언제</th></tr></thead>
+<tbody>
+<tr><td><code>MV_Day1_guide.html</code></td><td><code>xdg-open MV_Day1_guide.html</code> — Firefox 로 열린다</td><td>하루 종일</td></tr>
+<tr><td><code>animation.html</code></td><td><code>xdg-open animation.html</code></td><td>교시마다</td></tr>
+<tr><td><code>exercises/</code></td><td><code>vi exercises/blank6.py</code> — <strong>여러분이 고치는 곳</strong></td><td>4 · 6 · 7 · 8교시</td></tr>
+<tr><td><code>checks/</code></td><td><code>python3 checks/check6.py</code> — 맞았는지 확인</td><td>고친 뒤마다</td></tr>
+<tr><td><code>examples/</code></td><td><code>python3 examples/ex6a.py</code> — 그대로 실행</td><td>점검을 통과한 뒤</td></tr>
+<tr><td><code>review_quiz.html</code></td><td><code>xdg-open review_quiz.html</code></td><td>하루를 마치고</td></tr>
+</tbody>
+</table></div>
+<div class="ftitle">▶ 점검 3 — 도구와 자료가 제자리에 있는가</div><div class="cmd "><pre>cd ~/work/MV-day1
+python3 checks/check3.py</pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 통과했을 때 — ❌ 가 있으면 그 도구를 sudo apt install -y 이름 으로 설치하고 다시</span><pre class="out">🔎 점검 3 — 노트북 환경
+  ✅ Ubuntu 22.04 인가 (지금: Ubuntu 22.04.… LTS)
+  ✅ Python 3.10 이상인가 (지금: 3.10.…)
+  ✅ vim 설치됨
+  ✅ git 설치됨
+  …
+  ✅ 자료 폴더가 ~/work/MV-day1 에 있다
+🎉 모두 통과 (11/11)</pre></div>
+<h3 class="step" id="p3s5">Step 5 — 내일의 자료와 고친 자료 이어 받기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-3/5" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>강사는 저장소에 새 폴더를 올리고, 틀린 곳을 고치기도 합니다. 그때 다시 clone 하지 않고 <strong><code>git pull</code></strong> 로 바뀐 것만 받습니다. 원본만 새로워지고 <strong>여러분이 고친 사본은 그대로</strong> 입니다.</p></div>
+<div class="ftitle">⌨ 터미널에서 — 지금 한 번 쳐 봅니다</div><div class="cmd "><pre>cd ~/bootcamp2
+git pull                                            <span class="c"># 저장소의 최신 모습으로 — 바뀐 게 없으면 Already up to date.</span>
+git log -1 --format="%cd %s"                        <span class="c"># 마지막으로 올라온 날짜와 설명</span>
+diff -rq ~/bootcamp2/MV-day1 ~/work/MV-day1         <span class="c"># 원본과 내 사본이 다른 파일</span></pre><button class="cp" type="button">복사</button></div>
+<div class="md"><table>
+<thead><tr><th>상황</th><th>명령 (<code>~/bootcamp2</code> 에서)</th></tr></thead>
+<tbody>
+<tr><td>내일의 폴더를 받는다</td><td><code>git pull</code> → <code>git sparse-checkout add MV-day2</code> → <code>cp -r MV-day2 ~/work/</code></td></tr>
+<tr><td>강사가 점검 파일 하나를 고쳤다</td><td><code>git pull</code> → <code>cp MV-day1/checks/check4.py ~/work/MV-day1/checks/</code> — <strong>그 파일만</strong> 덮어쓴다</td></tr>
+<tr><td>내 빈칸 파일을 처음 상태로 되돌리고 싶다</td><td><code>cp MV-day1/exercises/blank6.py ~/work/MV-day1/exercises/</code></td></tr>
+<tr><td><code>git pull</code> 이 'local changes' 로 멈춘다</td><td>원본을 고친 것이다 → <code>git restore .</code> 뒤 다시 <code>git pull</code> (사본은 영향 없음)</td></tr>
+</tbody>
+</table><blockquote><p>⚠️ <code>cp -r MV-day1 ~/work/</code> 를 <strong>두 번째로 치지 않습니다.</strong> 여러분이 채운 빈칸이 원본으로 덮입니다. 아래 스크립트는 폴더가 이미 있으면 멈춰 이 사고를 막아 줍니다.</p></blockquote><h3>한 줄로 줄이기 — ja_get.sh</h3><p>위의 순서를 스크립트 하나로 묶습니다. 내일부터는 <strong>일차 숫자만</strong> 주면 됩니다.</p></div>
+<div class="ftitle">⌨ 터미널에서 — 칸 전체를 복사해 붙여 넣기 (Ctrl+Shift+V · 처음 한 번)</div><div class="cmd "><pre>cat &gt; ~/ja_get.sh &lt;&lt;'EOF'
+#!/bin/bash
+<span class="c"># 강의 자료 받기 — 원본 ~/bootcamp2 를 최신으로 맞추고, 그날의 폴더를 ~/work 로 복사한다</span>
+<span class="c">#   사용: bash ~/ja_get.sh 2          → ~/work/MV-day2</span>
+<span class="c">#         bash ~/ja_get.sh 2 --fresh  → 있던 폴더는 MV-day2_old_날짜시각 으로 보관하고 새로 복사</span>
+REPO_URL="https://github.com/imguru-mooc/bootcamp2.git"
+REPO="$HOME/bootcamp2"; WORK="$HOME/work"
+DAY="${1:?사용: bash ~/ja_get.sh &lt;일차 숫자&gt; [--fresh]}"
+case "$DAY" in                                   <span class="c"># 일차 → 과목 접두사</span>
+    [1-5])      TARGET="MV-day${DAY}" ;;          <span class="c"># 머신비전</span>
+    [6-9]|10)   TARGET="AR-day${DAY}" ;;          <span class="c"># 다관절로봇</span>
+    1[1-5])     TARGET="AI-day${DAY}" ;;          <span class="c"># AI 다관절 로봇실무</span>
+    1[6-9]|20)  TARGET="PJ-day${DAY}" ;;          <span class="c"># 로봇고급 프로젝트</span>
+    *)          echo "❌ 일차는 1 ~ 20 입니다"; exit 1 ;;
+esac
+if [ -e "$WORK/$TARGET" ] &amp;&amp; [ "$2" != "--fresh" ]; then
+    echo "⚠️ ~/work/${TARGET} 가 이미 있습니다 — 그대로 둡니다 (고친 빈칸 보호). 새로 받기: bash ~/ja_get.sh ${DAY} --fresh"; exit 0
+fi
+cd "$HOME" || exit 1
+if [ ! -d "$REPO/.git" ]; then
+    git clone --depth 1 --filter=blob:none --sparse "$REPO_URL" "$REPO" || { echo "❌ clone 실패 — 인터넷 확인: ping -c 2 github.com"; exit 1; }
+fi
+cd "$REPO" || exit 1
+git pull -q --ff-only || { echo "❌ pull 실패 — 인터넷을 확인하거나, 원본을 고쳤다면: cd ~/bootcamp2 &amp;&amp; git restore ."; exit 1; }
+git sparse-checkout add "$TARGET" || exit 1
+[ -d "$TARGET" ] || { echo "❌ 저장소에 ${TARGET} 가 아직 없습니다 — 강사에게 알려 주세요"; exit 1; }
+mkdir -p "$WORK"
+[ -e "$WORK/$TARGET" ] &amp;&amp; mv "$WORK/$TARGET" "$WORK/${TARGET}_old_$(date +%Y%m%d_%H%M%S)"
+cp -r "$TARGET" "$WORK/" &amp;&amp; echo "완료: $WORK/${TARGET}  (파일 $(find "$WORK/$TARGET" -type f | wc -l)개)"
+EOF
+bash ~/ja_get.sh 1                    <span class="c"># 오늘 것은 이미 받았으므로 '그대로 둡니다' 가 나오면 정상</span></pre><button class="cp" type="button">복사</button></div>
+<div class="md"><table>
+<thead><tr><th>접두사</th><th>과목</th><th>일차</th><th>폴더의 예</th></tr></thead>
+<tbody>
+<tr><td><code>MV</code></td><td>머신비전 (Machine Vision)</td><td>1 ~ 5</td><td><code>MV-day1</code></td></tr>
+<tr><td><code>AR</code></td><td>다관절로봇 (Articulated Robot)</td><td>6 ~ 10</td><td><code>AR-day6</code></td></tr>
+<tr><td><code>AI</code></td><td>AI 다관절 로봇실무</td><td>11 ~ 15</td><td><code>AI-day11</code></td></tr>
+<tr><td><code>PJ</code></td><td>로봇고급 프로젝트 (Project)</td><td>16 ~ 20</td><td><code>PJ-day16</code></td></tr>
+</tbody>
+</table><p>외울 필요는 없습니다 — 스크립트가 과목을 찾아 받습니다. 예: <code>bash ~/ja_get.sh 6</code> → <code>~/work/AR-day6</code></p></div>
+<section class="ex"><h3>✏️ 괄호 넣기 3 — 첫 설정</h3><p class="lead2">이번 교시 내용을 한 단락으로 정리한 글입니다. 글 속 빈칸에 <b>직접 입력</b> 하고 채점하세요 (이 페이지에서 바로). 막히면 칸 옆 💡 — 누를 때마다 단서가 하나씩 (찾을 곳 → 첫 글자 → 정답).</p><div class="bq" data-key="eyJhIjogW1siVCIsICJ0Il0sIFsiU2hpZnQiLCAic2hpZnQiXSwgWyJ4ODZfNjQiXSwgWyJ1cGRhdGUiXSwgWyJpbnN0YWxsIl0sIFsic3VkbyJdLCBbIn4iXSwgWyJjbG9uZSJdLCBbInB1bGwiXSwgWyItciJdXSwgImgiOiBbWyLwn5ONIFN0ZXAgMSDrkZjsp7gg7ZGcIOyyqyDspIQgwrcg7JiB7Ja0IDHquIDsnpAiLCAi8J+UjiBUZXJtaW5hbCDsnZgg7LKrIOq4gOyekCIsICLinIUgVCJdLCBbIvCfk40gU3RlcCAxIOuRmOynuCDtkZwg65GY7Ke4IOykhCDCtyDsmIHslrQgNeq4gOyekCIsICLwn5SOIOuMgOusuOyekOulvCDsuaAg65WMIOuIhOultOuKlCDtgqQgwrcgUyBfIF8gXyBfIiwgIuKchSBTaGlmdCJdLCBbIvCfk40gU3RlcCAxIOy2nOugpSDrkZjsp7gg7KSEIiwgIvCflI4geDg2XyBfIF8iLCAi4pyFIHg4Nl82NCJdLCBbIvCfk40gU3RlcCAyIOuqheuguSDssqsg7KSEIMK3IOyYgeyWtCA26riA7J6QIiwgIvCflI4gJ+yDiOuhnCDqs6DsuZjri6QnIMK3IHUgXyBfIF8gXyBfIiwgIuKchSB1cGRhdGUiXSwgWyLwn5ONIFN0ZXAgMiDrqoXroLkg65GY7Ke4IOykhCDCtyDsmIHslrQgN+q4gOyekCIsICLwn5SOICfshKTsuZjtlZjri6QnIMK3IGkgXyBfIF8gXyBfIF8iLCAi4pyFIGluc3RhbGwiXSwgWyLwn5ONIFN0ZXAgMiDrqoXroLkg66eoIOyVniDCtyDsmIHslrQgNOq4gOyekCIsICLwn5SOIHN1cGVydXNlciBkbyDCtyBzIF8gXyBfIiwgIuKchSBzdWRvIl0sIFsi8J+TjSBTdGVwIDEg642UIOyVjOyVhOuztOq4sCDrp4jsp4Drp4kg7KSEIMK3IOq4sO2YuCAx6rCcIiwgIvCflI4g66y86rKw7ZGcIiwgIuKchSB+Il0sIFsi8J+TjSBTdGVwIDMg66qF66C5IOuRmOynuCDspIQgwrcg7JiB7Ja0IDXquIDsnpAiLCAi8J+UjiAn67O17KCc7ZWY64ukJyDCtyBjIF8gXyBfIF8iLCAi4pyFIGNsb25lIl0sIFsi8J+TjSBTdGVwIDUg66qF66C5IOuRmOynuCDspIQgwrcg7JiB7Ja0IDTquIDsnpAiLCAi8J+UjiAn64u56riw64ukJyDCtyBwIF8gXyBfIiwgIuKchSBwdWxsIl0sIFsi8J+TjSBTdGVwIDMg66qF66C5IOuniOyngOuniSDrrLbsnYwgwrcgMuq4gOyekCIsICLwn5SOIHJlY3Vyc2l2ZSDsnZgg7LKrIOq4gOyekCDCtyAtIF8iLCAi4pyFIC1yIl1dfQ=="><p>터미널을 여는 키는 Ctrl+Alt+<input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이고, 터미널 안에서 붙여 넣는 키는 Ctrl+<input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button>+V 이다. 노트북의 CPU 종류는 uname -m 으로 확인하며 인텔 · AMD 라면 <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 로 나온다.</p><p>패키지 목록을 새로 받는 명령은 sudo apt <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button>, 설치하는 명령은 sudo apt <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 관리자 권한으로 실행하게 해 주는 낱말은 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이고, 내 홈 폴더를 줄여 쓰는 기호는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다.</p><p>저장소를 처음 내려받는 명령은 git <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이고, 이미 받은 저장소를 최신으로 맞추는 명령은 git <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 폴더를 통째로 복사할 때는 cp 에 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 을 붙인다.</p><div><button class="main" type="button">채점</button><button class="reset" type="button">다시</button><span class="sc"></span></div><div class="hints"></div></div></section>
+<div class="summary"><b>📌 정리 — 세 줄 요약</b><ul><li>터미널은 <strong>Ctrl+Alt+T</strong>, 붙여 넣기는 <strong>Ctrl+Shift+V</strong></li><li><code>sudo apt update</code> → <code>sudo apt install -y …</code> 로 도구를 넣는다</li><li><strong><code>git clone</code></strong> 은 처음 한 번, 다음부터 <strong><code>git pull</code></strong> — 받은 원본은 두고 <strong><code>~/work</code> 의 사본</strong> 에서 작업한다</li></ul></div>
+<div class="phead" id="p4"><div class="pno">4교시</div><div><h2>vi 실전 — 터미널에서 코드를 읽고 고치는 손</h2><div class="pt">12:00–12:50 · 🧰 노트북 · <code>exercises/vi_mission.py</code> · <code>check4</code></div></div></div><div class="goals"><b>학습 목표</b><ul><li>vi 의 <strong>세 가지 모드</strong> 를 오가며 지우기 · 바꾸기 · 추가를 할 수 있다</li><li><code>:%s</code> 치환과 <strong>창 분할</strong> 로 여러 곳을 한 번에 고칠 수 있다</li><li><strong>들여쓰기 · 붙여 넣기 사고</strong> 를 막는 <code>.vimrc</code> 를 만들 수 있다</li></ul><div class="flow"><span>Step 1 모드 · 기본 손동작</span> → <span>Step 2 .vimrc</span> → <span>Step 3 vi 미션</span> → <span>괄호 4</span></div></div>
+<div class="anim">🎬 <b>애니메이션</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-4" target="_blank">D1-4 vi</a> — 세 가지 모드를 키 하나씩 따라가고, 페이지 안의 작은 vi 에 직접 쳐 봅니다.</div>
+<div class="goal1"><b>🎯 이번 교시 한 문장</b> — 노트북의 vi 로 <strong>미션 파일의 다섯 군데</strong> 를 고쳐 <strong>점검 4 를 통과</strong> 합니다.</div>
+<h3 class="step" id="p4s1">Step 1 — 세 가지 모드와 꼭 쓰는 손동작<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-4/1" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>vi 는 거의 모든 리눅스에 들어 있는 편집기입니다. 화면이 없는 장비에서도 쓸 수 있어, 손에 붙여 두면 어디서든 코드를 고칠 수 있습니다. vi 가 어려운 이유는 하나입니다 — <strong>'지금 글자를 치면 글자가 들어가는가, 명령이 되는가'</strong> 가 모드에 따라 다릅니다. 모드만 잡히면 나머지는 표를 보고 치면 됩니다.</p></div>
+<div class="md"><table>
+<thead><tr><th>모드</th><th>들어가는 법</th><th>하는 일</th><th>화면 맨 아래</th></tr></thead>
+<tbody>
+<tr><td><strong>명령 모드</strong> (기본)</td><td><code>Esc</code></td><td>이동 · 지우기 · 복사 · 붙이기</td><td>(비어 있음)</td></tr>
+<tr><td><strong>입력 모드</strong></td><td><code>i</code> (커서 앞) · <code>a</code> (뒤) · <code>o</code> (아랫줄)</td><td>글자 넣기</td><td><code>-- INSERT --</code></td></tr>
+<tr><td><strong>줄 명령 모드</strong></td><td><code>:</code></td><td>저장 · 종료 · 치환 · 창 나누기</td><td><code>:</code> 뒤에 입력</td></tr>
+</tbody>
+</table><p><strong>헷갈리면 <code>Esc</code> 를 두 번</strong> 누릅니다. 언제나 명령 모드로 돌아옵니다.</p><table>
+<thead><tr><th>하고 싶은 일</th><th>키 (명령 모드에서)</th></tr></thead>
+<tbody>
+<tr><td>저장 / 저장하고 종료 / 버리고 종료</td><td><code>:w</code> / <code>:wq</code> / <code>:q!</code></td></tr>
+<tr><td>줄 처음 · 끝 / 파일 처음 · 끝 / 37번 줄</td><td><code>0</code> <code>$</code> / <code>gg</code> <code>G</code> / <code>:37</code></td></tr>
+<tr><td>한 줄 지우기 / 글자 하나 지우기 / 되돌리기</td><td><code>dd</code> / <code>x</code> / <code>u</code></td></tr>
+<tr><td>한 줄 복사 → 붙이기</td><td><code>yy</code> → <code>p</code></td></tr>
+<tr><td>찾기 → 다음 · 이전</td><td><code>/글자</code> → <code>n</code> · <code>N</code></td></tr>
+<tr><td>파일 전체에서 A 를 B 로</td><td><code>:%s/A/B/g</code></td></tr>
+<tr><td>들여쓰기 한 단계 넣기 · 빼기</td><td><code>&gt;&gt;</code> · <code>&lt;&lt;</code></td></tr>
+<tr><td>창을 좌우 · 위아래로 나눠 다른 파일 열기</td><td><code>:vs 파일</code> · <code>:sp 파일</code> → <code>Ctrl+w</code> <code>w</code> 로 창 이동</td></tr>
+</tbody>
+</table></div>
+<h3 class="step" id="p4s2">Step 2 — Python 을 위한 <code>.vimrc</code><a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-4/2" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>Python 은 <strong>들여쓰기가 문법</strong> 입니다. 탭과 공백이 섞이면 눈에는 같아 보여도 <code>IndentationError</code> 가 납니다. vi 가 탭 키를 <strong>공백 4칸</strong> 으로 바꿔 넣게 해 두면 이 사고가 사라집니다.</p></div>
+<div class="ftitle">⌨ 터미널에서 — 칸 전체를 복사해 붙여 넣기 </div><div class="cmd "><pre>cat &gt; ~/.vimrc &lt;&lt;'EOF'
+syntax on
+set number
+set expandtab
+set tabstop=4
+set shiftwidth=4
+set autoindent
+set hlsearch
+set ruler
+set mouse=
+set tags=./tags;,tags
+EOF</pre><button class="cp" type="button">복사</button></div>
+<div class="xplt">🔍 설정 풀이</div><table class="xpl"><tr><th>설정</th><th>무슨 뜻인가</th></tr><tr><td>syntax on · set number</td><td>색으로 구분 · 줄 번호 표시 — 오류 메시지의 줄 번호를 바로 찾는다</td></tr><tr><td>set expandtab · tabstop=4 · shiftwidth=4</td><td>탭 키 = 공백 4칸, <code>&gt;&gt;</code> 도 4칸씩</td></tr><tr><td>set autoindent</td><td>새 줄이 윗줄의 들여쓰기를 따라간다</td></tr><tr><td>set hlsearch</td><td>찾은 글자를 모두 밝게 표시 (끄기: <code>:noh</code>)</td></tr><tr><td>set mouse=</td><td>마우스는 vi 가 아니라 터미널이 처리 — 드래그 복사 · 붙여 넣기가 그대로 된다</td></tr><tr><td>set tags=./tags;,tags</td><td><code>tags</code> 파일을 지금 폴더부터 위로 올라가며 찾는다 (7교시 Step 3)</td></tr></table>
+<div class="md"><blockquote><p>⚠️ 이 페이지의 코드를 vi 에 <strong>붙여 넣을 때</strong> 는 먼저 <code>:set paste</code> 를 치고 <code>i</code> → 붙여 넣기 → <code>Esc</code> → <code>:set nopaste</code> 순서로 합니다. 그러지 않으면 <code>autoindent</code> 가 줄마다 들여쓰기를 더해 계단 모양이 됩니다.</p></blockquote></div>
+<h3 class="step" id="p4s3">Step 3 — vi 미션 — 다섯 군데 고치기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-4/3" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>표는 읽어서는 손에 붙지 않습니다. <strong>일부러 망가뜨린 파일</strong> 을 고쳐 봅니다. 파일 머리말에 미션 다섯 개와 힌트가 적혀 있습니다.</p></div>
+<div class="ftitle">📄 MV-day1/exercises/vi_mission.py (고치기 전)</div><div class="cmd code"><pre><span class="c"># vi 미션 — 아래 다섯 가지를 vi 로 고치고 :wq 로 저장합니다.</span>
+<span class="c"># M1  DELETE_ME 가 있는 줄을 지운다                        힌트: dd</span>
+<span class="c"># M2  colour 를 모두 color 로 바꾼다 (이 머리말 포함)         힌트: :%s/colour/color/g</span>
+<span class="c"># M3  TODO_UNCOMMENT 아랫줄의 주석 기호 '# ' 를 지운다        힌트: 0 으로 줄 처음 → w → x x</span>
+<span class="c"># M4  들여쓰기가 틀린 return 줄을 4칸으로 맞춘다              힌트: 0 → i → 공백 2칸 → Esc   (&gt;&gt; 는 4칸을 더해 6칸이 된다)</span>
+<span class="c"># M5  파일 맨 끝에 print(describe("red")) 한 줄을 추가한다    힌트: G → o → Ctrl+d (저절로 생긴 들여쓰기 지우기) → 입력</span>
+def describe(colour):
+    names = {"red": "빨강", "green": "초록", "blue": "파랑"}
+    x = 1  <span class="c"># DELETE_ME</span>
+    <span class="c"># TODO_UNCOMMENT</span>
+    <span class="c"># label = names.get(colour, "모름")</span>
+  return f"{colour} = {label}"</pre><button class="cp" type="button">복사</button></div>
+<div class="ftitle">▶ 풀기</div><div class="cmd "><pre>cd ~/work/MV-day1
+vi exercises/vi_mission.py           <span class="c"># M1~M5 를 고치고 :wq</span>
+python3 checks/check4.py             <span class="c"># 🔎 여섯 줄이 모두 ✅ 이면 통과</span></pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 통과했을 때</span><pre class="out">🔎 점검 4 — vi 미션
+  ✅ M1 DELETE_ME 줄을 지웠다
+  ✅ M2 colour → color (남은 colour 0개)
+  ✅ M3 label 줄의 주석을 풀었다
+  ✅ M4 return 줄이 4칸 들여쓰기
+  ✅ M5 마지막 줄이 print(describe("red"))
+  ✅ 실행 결과가 'red = 빨강'
+🎉 모두 통과 (6/6)</pre></div>
+<section class="ex"><h3>✏️ 괄호 넣기 4 — vi</h3><p class="lead2">이번 교시 내용을 한 단락으로 정리한 글입니다. 글 속 빈칸에 <b>직접 입력</b> 하고 채점하세요 (이 페이지에서 바로). 막히면 칸 옆 💡 — 누를 때마다 단서가 하나씩 (찾을 곳 → 첫 글자 → 정답).</p><div class="bq" data-key="eyJhIjogW1siaSIsICJJIl0sIFsiRXNjIiwgImVzYyIsICJFU0MiXSwgWyJkZCJdLCBbInUiXSwgWyJ3cSJdLCBbInMiXSwgWyJnIl0sIFsiZXhwYW5kdGFiIl0sIFsicGFzdGUiXV0sICJoIjogW1si8J+TjSBTdGVwIDEg7LKrIO2RnCDCtyDsnoXroKUg66qo65OcIMK3IOyYgeyWtCAx6riA7J6QIiwgIvCflI4gaW5zZXJ0IOydmCDssqsg6riA7J6QIiwgIuKchSBpIl0sIFsi8J+TjSBTdGVwIDEg7LKrIO2RnCDCtyDrqoXroLkg66qo65OcIiwgIvCflI4g7YKk67O065OcIOyZvOyqvSDsnIQgwrcgRSBfIF8iLCAi4pyFIEVzYyJdLCBbIvCfk40gU3RlcCAxIOuRmOynuCDtkZwgwrcg7ZWcIOykhCDsp4DsmrDquLAiLCAi8J+UjiDqsJnsnYAg6riA7J6QIOuRkCDrsoggwrcgZCBfIiwgIuKchSBkZCJdLCBbIvCfk40gU3RlcCAxIOuRmOynuCDtkZwgwrcg65CY64+M66as6riwIiwgIvCflI4gdW5kbyDsnZgg7LKrIOq4gOyekCIsICLinIUgdSJdLCBbIvCfk40gU3RlcCAxIOuRmOynuCDtkZwgwrcg7KCA7J6l7ZWY6rOgIOyiheujjCIsICLwn5SOIHdyaXRlICsgcXVpdCDCtyB3IF8iLCAi4pyFIHdxIl0sIFsi8J+TjSBTdGVwIDEg65GY7Ke4IO2RnCDCtyDsuZjtmZgiLCAi8J+UjiBzdWJzdGl0dXRlIOydmCDssqsg6riA7J6QIiwgIuKchSBzIl0sIFsi8J+TjSBTdGVwIDEg65GY7Ke4IO2RnCDCtyDsuZjtmZjsnZgg64GdIOq4gOyekCIsICLwn5SOIGdsb2JhbCDigJQg7ZWcIOykhOyXkCDsl6zrn6wg67KIIOuCmOyZgOuPhCDrqqjrkZAiLCAi4pyFIGciXSwgWyLwn5ONIFN0ZXAgMiAudmltcmMg7IWL7Ke4IOykhCIsICLwn5SOIO2DreydhCAn7Y687Lmc64ukJyDCtyBlIF8gXyBfIF8gXyB0YWIiLCAi4pyFIGV4cGFuZHRhYiJdLCBbIvCfk40gU3RlcCAyIOKaoO+4jyDCtyDsmIHslrQgNeq4gOyekCIsICLwn5SOICfrtpnsnbTri6QnIMK3IHAgXyBfIF8gXyIsICLinIUgcGFzdGUiXV19"><p>vi 에서 글자를 넣으려면 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 를 눌러 입력 모드로 가고, 다시 명령 모드로 오려면 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 를 누른다. 한 줄을 지우는 키는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button>, 되돌리기는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button>, 저장하고 끝내기는 :<input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다.</p><p>파일 전체에서 colour 를 color 로 바꾸는 명령은 :%<input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button>/colour/color/<input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 탭 키를 공백으로 바꿔 넣는 설정은 set <input size="6" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이고, 코드를 붙여 넣기 전에는 :set <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 를 먼저 친다.</p><div><button class="main" type="button">채점</button><button class="reset" type="button">다시</button><span class="sc"></span></div><div class="hints"></div></div></section>
+<div class="summary"><b>📌 정리 — 세 줄 요약</b><ul><li>헷갈리면 <strong>Esc 두 번</strong> — 명령 모드가 기본</li><li><code>.vimrc</code> 로 <strong>탭 = 공백 4칸</strong>, 붙여 넣을 때는 <code>:set paste</code></li><li><strong>dd · :%s · x · i · G o</strong> — 미션의 다섯 손동작이 4주의 기본기 (<code>&gt;&gt;</code> 는 늘 4칸을 더한다)</li></ul></div>
+<div class="phead" id="p5"><div class="pno">5교시</div><div><h2>터미널 실전 — 파일 · 권한 · 찾기 · 파이프</h2><div class="pt">14:00–14:50 · 🧰 <code>data/mess</code> · <code>check5</code></div></div></div><div class="goals"><b>학습 목표</b><ul><li>파일과 폴더를 <strong>만들고 · 옮기고 · 지울</strong> 수 있다</li><li><code>ls -l</code> 의 <strong>권한 글자</strong> 를 읽고 실행 권한을 줄 수 있다</li><li>긴 기록에서 <strong>필요한 줄만 찾아 세고</strong> 파일로 남길 수 있다</li></ul><div class="flow"><span>Step 1 파일 · 폴더</span> → <span>Step 2 권한 · 실행</span> → <span>Step 3 찾기 · 파이프</span> → <span>터미널 미션</span> → <span>괄호 5</span></div></div>
+<div class="anim">🎬 <b>애니메이션</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-5" target="_blank">D1-5 터미널</a> — 파일이 폴더로 옮겨지는 모습을 보고, 권한 칸을 눌러 켜고 끕니다.</div>
+<div class="goal1"><b>🎯 이번 교시 한 문장</b> — 어질러진 연습 폴더를 <strong>명령만으로 정리</strong> 하고, 기록 파일에서 <strong>ERROR 가 몇 줄인지</strong> 세어 점검 5 를 통과합니다.</div>
+<h3 class="step" id="p5s1">Step 1 — 지금 어디에 있나, 무엇이 있나<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-5/1" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>터미널에는 항상 <strong>지금 있는 폴더</strong> 가 있고, 명령은 그곳을 기준으로 움직입니다. 길을 잃으면 명령이 맞아도 '그런 파일이 없다' 가 나옵니다. 그래서 첫 명령은 늘 <code>pwd</code> 와 <code>ls</code> 입니다.</p></div>
+<div class="ftitle">⌨ 터미널에서 — 연습용 사본을 만들고 들어가기</div><div class="cmd "><pre>cd ~/work/MV-day1
+cp -r data/mess practice         <span class="c"># 원본은 두고 사본에서 연습한다 (-r = 폴더째)</span>
+cd practice
+pwd                              <span class="c"># 지금 있는 곳</span>
+ls                               <span class="c"># 무엇이 있나</span>
+ls -l | head -4                  <span class="c"># 자세히 — 권한 · 크기 · 날짜</span></pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 모양</span><pre class="out">/home/gildong/work/MV-day1/practice
+backup.log  junk.tmp   photo_1.jpg  photo_3.jpg  run.sh
+camera.log  login.log  photo_2.jpg  photo_4.jpg
+total …
+-rw-r--r-- 1 gildong gildong  … … backup.log
+-rw-r--r-- 1 gildong gildong  … … camera.log
+-rw-r--r-- 1 gildong gildong  … … junk.tmp</pre></div>
+<div class="md"><table>
+<thead><tr><th>하고 싶은 일</th><th>명령</th><th>주의</th></tr></thead>
+<tbody>
+<tr><td>폴더 만들기</td><td><code>mkdir logs images</code></td><td>여러 개를 한 번에</td></tr>
+<tr><td>옮기기 · 이름 바꾸기</td><td><code>mv camera.log logs/</code> · <code>mv 옛이름 새이름</code></td><td>같은 이름이 있으면 <strong>묻지 않고 덮어쓴다</strong> (<code>mv -i</code> 는 물어봄)</td></tr>
+<tr><td>여러 파일을 한꺼번에</td><td><code>mv *.log logs/</code></td><td><code>*</code> = 아무 글자나. 먼저 <code>ls *.log</code> 로 무엇이 걸리는지 본다</td></tr>
+<tr><td>복사</td><td><code>cp 원본 사본</code> · 폴더는 <code>cp -r</code></td><td></td></tr>
+<tr><td>지우기</td><td><code>rm 파일</code> · 폴더는 <code>rm -r</code></td><td><strong>휴지통이 없다</strong> — <code>pwd</code> · <code>ls</code> 먼저</td></tr>
+</tbody>
+</table><p><strong>경로 쓰는 법</strong> — <code>/home/gildong/work</code> 처럼 <code>/</code> 로 시작하면 어디서 쳐도 같은 곳 (절대 경로), <code>logs/camera.log</code> 처럼 시작하면 <strong>지금 있는 곳 기준</strong> (상대 경로) 입니다. <code>..</code> 는 한 칸 위, <code>.</code> 는 지금 이곳, <code>~</code> 는 내 홈입니다.</p><blockquote><p>💡 이름은 두세 글자만 치고 <strong><code>Tab</code></strong> 을 누릅니다. 자동으로 채워지면 그 파일이 정말 있다는 뜻이라 오타도 막아 줍니다.</p></blockquote></div>
+<h3 class="step" id="p5s2">Step 2 — 권한 읽기와 실행하기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-5/2" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>리눅스는 파일마다 <strong>누가 읽고 · 쓰고 · 실행할 수 있는지</strong> 를 따로 둡니다. 직접 만든 스크립트가 <code>Permission denied</code> 로 안 도는 까닭은 대부분 실행 권한이 없기 때문입니다.</p></div>
+<div class="ftitle">⌨ practice 폴더에서</div><div class="cmd "><pre>./run.sh                         <span class="c"># Permission denied — 실행 권한이 없다</span>
+ls -l run.sh                     <span class="c"># -rw-r--r--</span>
+chmod +x run.sh                  <span class="c"># 실행 권한을 준다</span>
+ls -l run.sh                     <span class="c"># -rwxr-xr-x</span>
+./run.sh                         <span class="c"># 이제 실행된다 ( ./ = 지금 폴더의 )</span></pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 모양</span><pre class="out">bash: ./run.sh: Permission denied
+-rw-r--r-- 1 gildong gildong … run.sh
+-rwxr-xr-x 1 gildong gildong … run.sh
+안녕하세요, gildong — 지금 폴더는 /home/gildong/work/MV-day1/practice</pre></div>
+<div class="xplt">📖 -rwxr-xr-x 읽는 법</div><table class="xpl"><tr><th>글자</th><th>뜻</th></tr><tr><td>-  (맨 앞)</td><td>파일. 폴더면 <code>d</code></td></tr><tr><td>rwx</td><td><strong>주인</strong> (나) — 읽기 r · 쓰기 w · 실행 x</td></tr><tr><td>r-x</td><td><strong>그룹</strong> — 읽기와 실행만</td></tr><tr><td>r-x</td><td><strong>그 밖의 사람</strong> — 읽기와 실행만</td></tr></table>
+<details class="more"><summary>📚 더 알아보기 — sudo 를 붙이면 되던데요 — 언제 쓰고 언제 쓰지 않나 (눌러서 펼치기 · 몰라도 실습은 됩니다)</summary>
+<div class="md"><p><code>sudo</code> 는 관리자 권한으로 실행합니다. 프로그램 설치 (<code>apt</code>) 처럼 <strong>시스템을 바꿀 때만</strong> 씁니다. 내 폴더의 파일이 안 열린다고 <code>sudo</code> 를 붙이면 그 파일의 주인이 관리자로 바뀌어 다음부터 더 안 열립니다. 내 폴더 안에서는 <code>ls -l</code> 로 주인과 권한을 먼저 봅니다.</p></div>
+</details>
+<h3 class="step" id="p5s3">Step 3 — 찾고 · 세고 · 잇고 · 저장하기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-5/3" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>프로그램은 몇백 줄의 기록 (로그) 을 남깁니다. 사람이 눈으로 읽는 대신 <strong>작은 명령을 이어</strong> 필요한 줄만 남깁니다. 앞 명령의 출력을 뒤 명령의 입력으로 보내는 것이 <strong>파이프 <code>|</code></strong> 입니다.</p></div>
+<div class="ftitle">⌨ practice 폴더에서 — 파일을 옮기기 전 · 후 모두 됩니다 (경로만 맞추면)</div><div class="cmd "><pre>head -3 camera.log               <span class="c"># 앞 세 줄       tail -3 = 뒤 세 줄</span>
+grep ERROR camera.log            <span class="c"># ERROR 가 든 줄만</span>
+grep -c ERROR camera.log         <span class="c"># 그런 줄이 몇 개인가</span>
+grep ERROR camera.log | grep timeout         <span class="c"># 그중 timeout 만 — 파이프로 잇기</span>
+cut -d" " -f2 camera.log | sort | uniq -c    <span class="c"># 종류별로 세기</span>
+grep -c ERROR camera.log &gt; error_count.txt   <span class="c"># 화면 대신 파일로</span>
+cat error_count.txt</pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 — 연습 파일은 모두 같으므로 숫자도 같습니다</span><pre class="out">09:00:00 INFO  saved
+09:00:01 INFO  frame ok
+09:00:02 WARN  low light
+09:00:07 ERROR disk full
+09:00:21 ERROR frame timeout
+09:00:22 ERROR frame timeout
+09:00:48 ERROR cannot open device
+09:01:17 ERROR cannot open device
+09:01:30 ERROR disk full
+09:01:53 ERROR frame timeout
+7
+09:00:21 ERROR frame timeout
+09:00:22 ERROR frame timeout
+09:01:53 ERROR frame timeout
+      7 ERROR
+     89 INFO
+     24 WARN
+7</pre></div>
+<div class="xplt">🔍 기호 풀이</div><table class="xpl"><tr><th>기호</th><th>무슨 뜻인가</th></tr><tr><td>A | B</td><td>A 의 출력을 B 의 입력으로</td></tr><tr><td>A &gt; 파일</td><td>출력을 파일에 <strong>새로 쓴다</strong> (있던 내용은 사라짐)</td></tr><tr><td>A &gt;&gt; 파일</td><td>출력을 파일 <strong>끝에 덧붙인다</strong></td></tr><tr><td>cut -d" " -f2</td><td>공백으로 잘라 둘째 조각</td></tr><tr><td>sort | uniq -c</td><td>같은 줄을 모아 → 개수를 센다 (uniq 는 이웃한 줄만 보므로 sort 가 먼저)</td></tr></table>
+<div class="md"><h3>터미널 미션 — 다섯 가지로 정리하기</h3><p><code>practice</code> 폴더에서 아래 다섯 가지를 합니다. 이미 한 것은 넘어가면 됩니다. 망쳤다면 <code>cd ~/work/MV-day1 &amp;&amp; rm -r practice &amp;&amp; cp -r data/mess practice</code> 로 처음부터 다시 합니다.</p><table>
+<thead><tr><th>미션</th><th>할 일</th><th>힌트</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td><code>logs</code> 폴더를 만들고 <code>.log</code> 파일 세 개를 모두 옮긴다</td><td><code>mkdir</code> · <code>mv *.log</code></td></tr>
+<tr><td>T2</td><td><code>images</code> 폴더를 만들고 사진 네 장을 옮긴다</td><td><code>*.jpg</code></td></tr>
+<tr><td>T3</td><td><code>junk.tmp</code> 를 지운다</td><td><code>rm</code> — 먼저 <code>pwd</code></td></tr>
+<tr><td>T4</td><td><code>run.sh</code> 에 실행 권한을 준다</td><td><code>chmod</code></td></tr>
+<tr><td>T5</td><td><code>camera.log</code> 의 ERROR 줄 수를 <code>error_count.txt</code> 에 저장한다 (옮긴 뒤라면 <code>logs/camera.log</code>)</td><td><code>grep -c</code> · <code>&gt;</code></td></tr>
+</tbody>
+</table></div>
+<div class="ftitle">▶ 점검 5</div><div class="cmd "><pre>cd ~/work/MV-day1 &amp;&amp; tree practice &amp;&amp; python3 checks/check5.py</pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 통과했을 때</span><pre class="out">practice
+├── error_count.txt
+├── images
+│   ├── photo_1.jpg
+│   …
+├── logs
+│   ├── backup.log
+│   …
+└── run.sh
+…
+🔎 점검 5 — 터미널 미션
+  ✅ T1 logs 폴더에 .log 세 개
+  …
+🎉 모두 통과 (6/6)</pre></div>
+<section class="ex"><h3>✏️ 괄호 넣기 5 — 터미널</h3><p class="lead2">이번 교시 내용을 한 단락으로 정리한 글입니다. 글 속 빈칸에 <b>직접 입력</b> 하고 채점하세요 (이 페이지에서 바로). 막히면 칸 옆 💡 — 누를 때마다 단서가 하나씩 (찾을 곳 → 첫 글자 → 정답).</p><div class="bq" data-key="eyJhIjogW1sicHdkIl0sIFsibXYiXSwgWyIqIl0sIFsiK3giXSwgWyJncmVwIl0sIFsi7YyM7J207ZSEIiwgInBpcGUiXSwgWyI+PiJdXSwgImgiOiBbWyLwn5ONIFN0ZXAgMSDrqoXroLkgwrcg7JiB7Ja0IDPquIDsnpAiLCAi8J+UjiBwcmludCB3b3JraW5nIGRpcmVjdG9yeSIsICLinIUgcHdkIl0sIFsi8J+TjSBTdGVwIDEg7ZGcIMK3IOyYgeyWtCAy6riA7J6QIiwgIvCflI4gbW92ZSDsnZgg7KSE7J6EIMK3IG0gXyIsICLinIUgbXYiXSwgWyLwn5ONIFN0ZXAgMSDtkZwg7IWL7Ke4IOykhCDCtyDquLDtmLggMeqwnCIsICLwn5SOIOuzhO2RnCIsICLinIUgKiJdLCBbIvCfk40gU3RlcCAyIOuqheuguSDCtyAy6riA7J6QIiwgIvCflI4g7Iuk7ZaJIChleGVjdXRlKSDsnYQg642U7ZWc64ukIMK3ICsgXyIsICLinIUgK3giXSwgWyLwn5ONIFN0ZXAgMyDrqoXroLkgwrcg7JiB7Ja0IDTquIDsnpAiLCAi8J+UjiBnIF8gXyBfIiwgIuKchSBncmVwIl0sIFsi8J+TjSBTdGVwIDMg7JmcIO2VmOuCmOyalCDCtyDtlZzquIAgM+q4gOyekCIsICLwn5SOIOusvOydtCDtnZDrpbTripQg6rSAIMK3IO2MjCBfIF8iLCAi4pyFIO2MjOydtO2UhCJdLCBbIvCfk40gU3RlcCAzIOq4sO2YuCDtkoDsnbQg7IWL7Ke4IOykhCIsICLwn5SOIOyDiOuhnCDsk7DquLAg6riw7Zi466W8IOuRkCDrsogiLCAi4pyFID4+Il1dfQ=="><p>지금 있는 폴더를 알려 주는 명령은 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이고, 파일을 옮기거나 이름을 바꾸는 명령은 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 확장자가 log 인 파일을 모두 가리킬 때는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button>.log 라고 쓴다.</p><p>스크립트에 실행 권한을 주는 명령은 chmod <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 글자가 든 줄만 찾는 명령은 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이고, 앞 명령의 출력을 뒤 명령으로 보내는 기호의 이름은 <input size="6" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 출력을 파일 끝에 덧붙이는 기호는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다.</p><div><button class="main" type="button">채점</button><button class="reset" type="button">다시</button><span class="sc"></span></div><div class="hints"></div></div></section>
+<div class="summary"><b>📌 정리 — 세 줄 요약</b><ul><li>길을 잃으면 <strong><code>pwd</code> → <code>ls</code></strong>, 지우기 전에도 같은 순서</li><li><code>Permission denied</code> 는 <strong><code>ls -l</code> → <code>chmod +x</code></strong> — sudo 부터 붙이지 않는다</li><li><strong><code>grep … | …  &gt; 파일</code></strong> — 작은 명령을 이어 필요한 줄만 남긴다</li></ul></div>
+<div class="phead" id="p6"><div class="pno">6교시</div><div><h2>Python — 가상환경을 만들고 첫 영상을 그리기</h2><div class="pt">15:00–15:50 · 🧰 <code>blank6</code> · <code>check6</code> · <code>ex6a</code> · <code>ex6b</code></div></div></div><div class="goals"><b>학습 목표</b><ul><li><strong>가상환경</strong> 을 만들고 켜고 끌 수 있다</li><li>영상이 <strong>숫자 표</strong> 라는 것을 알고 원하는 칸을 칠할 수 있다</li><li>오류 메시지를 <strong>아래에서 위로</strong> 읽어 고칠 줄을 찾을 수 있다</li></ul><div class="flow"><span>Step 1 가상환경</span> → <span>Step 2 영상 = 숫자 표</span> → <span>빈칸 6</span> → <span>Step 3 오류 읽기</span> → <span>괄호 6</span></div></div>
+<div class="anim">🎬 <b>애니메이션</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-6" target="_blank">D1-6 Python · 첫 영상</a> — 가상환경 방에 드나들고, 화소를 직접 칠하고, 오류를 아래에서 위로 읽습니다.</div>
+<div class="goal1"><b>🎯 이번 교시 한 문장</b> — 가상환경에 OpenCV 를 설치하고, <strong>카메라 없이 숫자만으로</strong> 블록 세 개가 놓인 그림을 그려 저장합니다.</div>
+<h3 class="step" id="p6s1">Step 1 — 가상환경 — 수업용 Python 방 만들기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-6/1" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>Python 패키지는 프로젝트마다 필요한 버전이 다릅니다. 한곳에 섞어 설치하면 어제 되던 것이 오늘 안 됩니다. <strong>가상환경</strong> 은 패키지를 따로 담는 방입니다. 잘못되면 방만 지우고 다시 만들면 되고, 2주차에 설치할 ROS 2 와도 섞이지 않습니다.</p></div>
+<div class="ftitle">⌨ 터미널에서 — 처음 한 번 (내려받기 몇 분)</div><div class="cmd "><pre>python3 -m venv ~/venv/ja             <span class="c"># 방 만들기</span>
+source ~/venv/ja/bin/activate         <span class="c"># 방에 들어가기 — 프롬프트 앞에 (ja) 가 붙는다</span>
+pip install numpy opencv-python       <span class="c"># 이 방에만 설치된다 (sudo 를 붙이지 않는다)</span>
+python3 -c "import cv2, numpy; print(cv2.__version__, numpy.__version__)"
+which python3                         <span class="c"># 지금 쓰는 Python 이 어느 방의 것인가</span></pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 모양</span><pre class="out">…
+Successfully installed numpy-… opencv-python-…
+…  …
+/home/gildong/venv/ja/bin/python3</pre></div>
+<div class="md"><table>
+<thead><tr><th>하고 싶은 일</th><th>명령</th><th>기억할 것</th></tr></thead>
+<tbody>
+<tr><td>들어가기</td><td><code>source ~/venv/ja/bin/activate</code></td><td><strong>터미널을 새로 열 때마다</strong> 다시. 프롬프트의 <code>(ja)</code> 로 확인</td></tr>
+<tr><td>나가기</td><td><code>deactivate</code></td><td>방은 그대로 남는다</td></tr>
+<tr><td>무엇이 깔렸나</td><td><code>pip list</code></td><td></td></tr>
+<tr><td>처음부터 다시</td><td><code>deactivate</code> → <code>rm -r ~/venv/ja</code> → 위 명령을 다시</td><td>내 코드는 <code>~/work</code> 에 있으므로 안전</td></tr>
+</tbody>
+</table><table>
+<thead><tr><th>증상</th><th>원인 · 해결</th></tr></thead>
+<tbody>
+<tr><td><code>ModuleNotFoundError: No module named 'cv2'</code></td><td>방에 들어가지 않았다 → <code>source …/activate</code></td></tr>
+<tr><td><code>ensurepip is not available</code></td><td>3교시의 <code>python3-venv</code> 가 빠졌다 → <code>sudo apt install -y python3-venv</code> 뒤 다시</td></tr>
+<tr><td>내려받기가 아주 느리거나 끊김</td><td>같은 <code>pip install</code> 을 다시 실행 — 받은 것은 건너뛴다</td></tr>
+</tbody>
+</table></div>
+<details class="more"><summary>📚 더 알아보기 — 매번 치기 귀찮다면 — 짧은 별명 만들기 (눌러서 펼치기 · 몰라도 실습은 됩니다)</summary>
+<div class="md"><p><code>~/.bashrc</code> 끝에 한 줄을 더하면 <code>ja</code> 두 글자로 들어갑니다.</p><pre><code>echo "alias ja='source ~/venv/ja/bin/activate'" &gt;&gt; ~/.bashrc
+source ~/.bashrc</code></pre><p><code>&gt;&gt;</code> (덧붙이기) 를 <code>&gt;</code> 로 잘못 치면 설정 파일이 통째로 사라집니다. 5교시의 기호 풀이를 다시 보세요.</p></div>
+</details>
+<h3 class="step" id="p6s2">Step 2 — 영상은 숫자 표다<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-6/2" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>카메라가 찍은 사진도 컴퓨터 안에서는 <strong>숫자가 줄 맞춰 놓인 표</strong> 입니다. 칸 하나가 화소이고, 컬러라면 칸마다 숫자가 셋 (B · G · R) 입니다. 표의 칸에 숫자를 직접 넣어 그림을 만들어 보면, 내일부터 카메라 영상을 다룰 때 무엇을 하는지 보입니다.</p></div>
+<div class="xplt">🔍 꼭 기억할 세 가지</div><table class="xpl"><tr><th>코드</th><th>무슨 뜻인가</th></tr><tr><td>image.shape → (360, 480, 3)</td><td><strong>세로 360 줄 · 가로 480 칸 · 색 3개</strong> — 세로가 먼저</td></tr><tr><td>image[y, x]</td><td>화소 하나 — <strong>y (세로) 가 먼저</strong>, x (가로) 가 나중</td></tr><tr><td>(0, 0, 255)</td><td>빨강. OpenCV 는 <strong>B, G, R</strong> 순서라 마지막이 빨강</td></tr><tr><td>image[y:y+50, x:x+50] = 색</td><td>네모난 구역을 한 번에 칠한다 (끝 번호는 포함하지 않음)</td></tr></table>
+<section class="ex blank"><h3>✏️ 빈칸 채우기 6 — 숫자 표에 블록 그리기</h3><p>① · ② · ③ 세 줄이 비어 있습니다. <code>draw_block</code> 의 ② 에는 <strong>같은 글자가 두 번</strong> 들어갑니다.</p><div class="ftitle">📄 MV-day1/exercises/blank6.py</div><div class="cmd code"><pre>"""빈칸 채우기 6 — 영상은 숫자 표다: 표의 칸을 칠해 블록 세 개를 그리기."""
+import numpy as np
+
+RED, GREEN, BLUE = (0, 0, 255), (0, 255, 0), (255, 0, 0)      <span class="c"># OpenCV 의 색 순서는 B, G, R</span>
+
+
+def blank_canvas(height, width):
+    """회색(200) 으로 채운 height × width 컬러 영상"""
+    return np.full((height, width, ____), 200, dtype=np.uint8)      <span class="c"># ① 한 칸에 숫자가 몇 개 (B · G · R)</span>
+
+
+def draw_block(image, x, y, size, color):
+    """왼쪽 위가 (x, y) 인 정사각형 블록을 칠한다"""
+    image[____:____ + size, x:x + size] = color                        <span class="c"># ② 먼저 세로 (줄), 그다음 가로 (칸)</span>
+    return image
+
+
+def pixel(image, x, y):
+    """화소 하나의 (B, G, R) 를 정수로"""
+    return tuple(int(v) for v in image[____, ____])                    <span class="c"># ③ 순서에 주의</span>
+
+
+if __name__ == "__main__":
+    im = draw_block(blank_canvas(240, 320), 40, 100, 50, RED)
+    print("모양", im.shape, "· 블록 안", pixel(im, 50, 110), "· 바깥", pixel(im, 5, 5))</pre><button class="cp" type="button">복사</button></div>
+<div class="ftitle">▶ 풀기</div><div class="cmd "><pre>vi exercises/blank6.py               <span class="c"># ____ 를 지우고 채운 뒤 :wq</span>
+python3 checks/check6.py             <span class="c"># 🔎 여섯 줄이 모두 ✅</span>
+python3 examples/ex6a.py             <span class="c"># ▶ 예제 6-A: 블록 세 개 그리기</span>
+xdg-open outputs/ex6a.png            <span class="c"># 그림 보기</span></pre><button class="cp" type="button">복사</button></div>
+<div class="bh" data-h="W1si8J+TjSBTdGVwIDIg7ZGcIOyyqyDspIQgwrcg7Iir7J6QIDHqsJwiLCAi8J+UjiBCIMK3IEcgwrcgUiDsnYAg66qHIOqwnOyduOqwgCIsICLinIUgMyJdLCBbIvCfk40gU3RlcCAyIO2RnCDrhLfsp7gg7KSEIMK3IOyYgeyWtCAx6riA7J6QICjrkZAg67KIKSIsICLwn5SOIOuovOyggCDsmKTripQg6rKD7J2AIOyEuOuhnCIsICLinIUgeSDCtyB5Il0sIFsi8J+TjSBTdGVwIDIg7ZGcIOuRmOynuCDspIQgwrcg7JiB7Ja0IDHquIDsnpDslKkiLCAi8J+UjiDshLjroZwg66i87KCALCDqsIDroZwg64KY7KSRIiwgIuKchSB5IMK3IHgiXV0="><div class="hd">💡 빈칸 채우기 6 — 단계별 힌트</div><div class="tip">막힌 빈칸의 버튼을 누르세요 — 누를 때마다 하나씩: <b>1 찾을 곳 · 글자 모양 → 2 뜻 · 첫 글자 → 3 정답</b>. 힌트를 적게 쓸수록 좋습니다.</div><div class="row"><span class="no">①</span><code>np.full((height, width, <mark>____ ①</mark>), 200, dtype=np.uint8)</code><button>💡 힌트 1/3</button><div class="hs"></div></div><div class="row"><span class="no">②</span><code>image[<mark>____ ②</mark>:<mark>____ ②</mark> + size, x:x + size] = color</code><button>💡 힌트 1/3</button><div class="hs"></div></div><div class="row"><span class="no">③</span><code>image[<mark>____ ③</mark>, <mark>____ ③</mark>]</code><button>💡 힌트 1/3</button><div class="hs"></div></div></div></section>
+<div class="outw"><span>📺 출력</span><pre class="out">영상의 모양 (세로, 가로, 색): (360, 480, 3)
+(100, 200) 의 화소 B, G, R   : (0, 0, 255)
+저장: outputs/ex6a.png</pre></div>
+<figure><img alt="회색 바탕에 빨강 · 초록 · 파랑 블록이 나란히 놓인 그림" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAFoCAIAAAAAVb93AAAgAElEQVR4Ae3BcazV5X0/8PeHy5ULF6o7WI+taMFZNuLGkq3d88Gr68zYAlEa4kpw4Y/FeS+xq8pys6SZVmkYaz0pPXFuN5akeuPUoePktByPi3JdzKYN7ydmrnEYWZWZWlrRtXdFR8HTe7i/5JvcBKP0N3+/mDwPz/v1MpIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhLyHocPH37sscdmZ2fPOeec0dHRBQsWQOSs8+KLL+7fvx/AokWLRkdHBwYGcGYvvvji/v37AZx33nk33HAD5MNnJCHv8eSTT+7ZsweVRqNRr9chctZpt9udTgeViYmJ4eFhnFm73e50OgDMbHJyEvLhM5KQ93jyySf37NmDSqPRqNfrEDnrtNvtTqeDysTExPDwMM6s3W53Oh0AZjY5OQn58BlJyHs8+eSTe/bsQaXRaNTrdYicddrtdqfTQWViYmJ4eBhn1m63O50OADObnJyEfPiMJDJ08uTJ1157DcC5555br9cBvPHGG2+//fbixYsvvPBCzDlx4sRLL700PT09MDCwdOnSVatWDQ4O4j1mZ2dffvnl1157DcBFF130K7/yK1NTU3v27EGl0WjU63XI/5N+v//yyy8fOXIEwMUXX7xy5UoAr7766szMzODg4PLly80MwMmTJ1977TUA5557br1eB/DGG2+8/fbbixcvvvDCCzHnxIkTL7300vT09MDAwNKlS1etWjU4OIj3c+LEiZdeeml6enpgYGDp0qWrVq0aHBzEaU6cOPGDH/wAwEc+8pELL7xwZmbmxRdffOONNxYsWPDLv/zLy5YtQwHa7Xan00FlYmICwMGDB//7v/97eHh41apV559/Pk7Tbrc7nQ4AM5ucnATw9ttvv/766wAWL1788Y9/HHNOnTr16quv9vv9efPmLV++fP78+TjNiRMnXnrppenp6YGBgaVLl65atWpwcBDyfowkMvTtCoBzzz33pptueuCBB44ePQpgeHh4YmICQL/fb7fbU1NTvV4PcxYvXrxx48a1a9fiNG+++ebExMT3v/99zLn44otXrlz5T//0T6g0Go16vQ754F5//fW//du//eEPf4g5K1as+IM/+IPdu3ejsnPnzmXLlgH4dgXAueeee9NNNz3wwANHjx4FMDw8PDExAaDf77fb7ampqV6vhzmLFy/euHHj2rVrcZp+v99ut6empnq9HuYsXrx448aNa9euxZxvfetb+/btA/CRj3xkbGzsvvvu++lPf4o5n/70p2+88cahoSGc1drtdqfTQeX666//9re/ffLkSVTMbO3atX/0R380b948VNrtdqfTAWBmk5OTAL75zW8+++yzAAYGBr75zW+aGSqHDh266667UPn85z8fQkCl3++32+2pqaler4c5ixcv3rhx49q1ayHvYSSRoVar1e12AQwMDJjZzMwMKgsWLNi9ezeAe++9N8aIysKFC0+dOvXOO++gsrGCysmTJ++4447/+q//wpk1Go16vQ75gE6cOHH77bdPT0/j3QYHB3/+85+jsn379hUrVgBotVrdbhfAwMCAmc3MzKCyYMGC3bt3A7j33ntjjKgsXLjw1KlT77zzDiobK5hz7733xhhRWbhw4alTp9555x1UNlZQabVa3W4XwMDAgJnNzMzg3a644oqtW7firNZutzudDs5s/fr1mzdvRqXdbnc6HQBmNjk5CWD37t0HDhxAZXJy0sxQOXjw4K5du1AZGxsbGRlB5d57740xorJw4cJTp0698847qGysQN7NSCJDrVar2+3iNIODg2Z2wQUX7Ny58/nnn7/nnntQ2bJly9q1a/v9/qOPPjo1NQVgYGBgx44dF110EYAnnnjikUceQeWCCy5Yu3bt4ODgd77znVdeeQVzGo1GvV6HfECPP/743r17UanX67/3e783ODj47LPPHj58GHO2b9++YsUKAK1Wq9vt4jSDg4NmdsEFF+zcufP555+/5557UNmyZcvatWv7/f6jjz46NTUFYGBgYMeOHRdddBGA559//p577kFly5Yta9eu7ff7jz766NTUFICBgYEdO3ZcdNFFAFqtVrfbRcXMfud3fufSSy/9wQ9+8PTTT/f7fVS+9rWvffSjH8XZq91udzodVObNm3f11VcvX778hz/84dTUVL/fBzB//vxdu3add955ANrtdqfTAWBmk5OTAHbv3n3gwAFUJicnzQyVgwcP7tq1C5WxsbGRkREAzz///D333IPKli1b1q5d2+/3H3300ampKQADAwM7duy46KKLIKcxkshQq9XqdruorFy5cuvWreeffz7mNJvNF154AcAll1yyY8cOVGZmZrZt23b8+HEA11xzzaZNmwB85Stf+d73vgdg/vz5jUZj6dKlAGZmZu64447XX38dlUajUa/XIR/QX/3VX7388ssA5s+f32g0li5dCmBmZub2229/4403UNm+ffuKFSsAtFqtbreLysqVK7du3Xr++edjTrPZfOGFFwBccsklO3bsQGVmZmbbtm3Hjx8HcM0112zatAlAs9l84YUXAFxyySU7duxAZWZmZtu2bcePHwdwzTXXbNq0CUCr1ep2u6hsrKDy+OOP7927F5U//uM/vvrqq3H2arfbnU4Hleuuu+6zn/0sKo8//vjevXtRueGGGz7zmc8AaLfbnU4HgJlNTk4C2L1794EDB1CZnJw0M1QOHjy4a9cuVMbGxkZGRgA0m80XXngBwCWXXLJjxw5UZmZmtm3bdvz4cQDXXHPNpk2bIKcxkshQq9Xqdruo3H777Z/85CdxmltvvfWtt94CsGrVqmuvvRZzHnzwwaNHjwJYuXLlbbfdBuDmm2/+n//5HwDLly//8pe/jDn/8A//8I//+I+oNBqNer0O+YC+8IUvHD9+HMDy5cu//OUvY84jjzzyxBNPoLJ9+/YVK1YAaLVa3W4Xldtvv/2Tn/wkTnPrrbe+9dZbAFatWnXttddizoMPPnj06FEAK1euvO222wDceuutb731FoBVq1Zde+21mPPggw8ePXoUwMqVK2+77TYArVar2+2i8pd/+ZcXX3wxKkeOHPnSl76Eymc/+9nrrrsOZ692u93pdFD5yle+8vGPfxyVI0eOfOlLX0Jl3bp1119/PYB2u93pdACY2eTkJIDdu3cfOHAAlcnJSTND5eDBg7t27UJlbGxsZGQEwK233vrWW28BWLVq1bXXXos5Dz744NGjRwGsXLnytttug5zGSCJDrVar2+2i0mw2a7Ua5szMzIyOjuIXqtfrjUZjdnb2T/7kT2ZnZwF86lOfuvnmmzHnqaeeeuihh1BpNBr1eh3yAd144439fh/Apz71qZtvvhlznnrqqYceegiV7du3r1ixAkCr1ep2u6g0m81arYY5MzMzo6Oj+IXq9Xqj0ZiZmRkdHcUvVK/XG40GgFar1e12UWk2m7VaDZXp6enx8XFU1q9fv3nzZpy92u12p9NB5Rvf+MbQ0BAqJ0+evOmmm1C56qqrbrzxRgDtdrvT6QAws8nJSQC7d+8+cOAAKpOTk2aGysGDB3ft2oXK2NjYyMjIzMzM6OgofqF6vd5oNCCnMZLIUKvV6na7qDSbzVqthjn9fn90dHR2dhbA0NDQ8PAw3mP58uW33HILgBtvvLHf7wP4zd/8zVtvvRVznnzyyT179qDSaDTq9TrkA9q6dWuv1wPwa7/2a3/+53+OOd1ut9VqobJ9+/YVK1YAaLVa3W4XlWazWavVMKff74+Ojs7OzgIYGhoaHh7GeyxfvvyWW27p9/ujo6Ozs7MAhoaGhoeH8R7Lly+/5ZZbALRarW63i0qz2azVaqhMT0+Pj4+jsn79+s2bN+Ps1W63O50OKhMTE8PDw6j87Gc/+9M//VNUPvOZz9xwww0A2u12p9MBYGaTk5MAdu/efeDAAVTuv//+efPmofLv//7vX//611EZGxsbGRnp9/ujo6Ozs7MAhoaGhoeH8R7Lly+/5ZZbIKcxkshQq9XqdruoNJvNWq2G02zbtu3YsWMAVq9ePT4+jjP7sz/7s5/+9KcAPvaxj331q1/FnPvvv/9f/uVfUGk0GvV6HfIBffGLX3zjjTcALFmy5K//+q/nzZuHyt133/3d734Xle3bt69YsQJAq9XqdruoNJvNWq2G02zbtu3YsWMAVq9ePT4+jjPbtm3bsWPHAKxevXp8fBxn1mq1ut0uKs1ms1aroTI9PT0+Po7K+vXrN2/ejLNXu93udDqo3HbbbStXrkTllVde2blzJyrXXnvt5z73OQDtdrvT6QAws8nJSQAPPPDA008/jcrdd9993nnnofLMM8/cd999qIyNjY2MjADYtm3bsWPHAKxevXp8fBzyv2AkkaFWq9XtdlFpNpu1Wg2nmZiYeO655wAMDw83m80FCxYA6PV6+/fv7/V6AFavXn3ZZZcBuPvuu7/73e8CMLMvfvGLv/qrvwpgenr6jjvuOH78OCqNRqNer0M+oPvuu++ZZ55BZf369dddd938+fOfffbZ+++/f3Z2FpU777zz0ksvBdBqtbrdLirNZrNWq+E0ExMTzz33HIDh4eFms7lgwQIAvV5v//79vV4PwOrVqy+77DIAExMTzz33HIDh4eFms7lgwQIAvV5v//79vV4PwOrVqy+77DIArVar2+2i0mw2a7UaKtPT0+Pj46isX79+8+bNOHu12+1Op4PKb//2b3/+8583MwD33XffM888g8oXvvCFT3/60wDa7Xan0wFgZpOTkwAef/zxvXv3ovKHf/iHGzZsANDr9b761a+++uqrqIyNjY2MjACYmJh47rnnAAwPDzebzQULFgDo9Xr79+/v9XoAVq9efdlll0FOYySRoVar1e12UWk2m7VaDac5dOjQXXfdhcrll1++YcOGXq+3b9++w4cPozI6OnrllVcCIPmNb3wDlcHBwd/4jd8YHBx84YUXjh8/jjmNRqNer0M+oFdffXXHjh2zs7OoDAwMmNnMzAxOc+edd1566aUAWq1Wt9tFpdls1mo1nObQoUN33XUXKpdffvmGDRt6vd6+ffsOHz6Myujo6JVXXgng0KFDd911FyqXX375hg0ber3evn37Dh8+jMro6OiVV14JoNVqdbtdVJrNZq1WQ2V6enp8fByV9evXb968GWevdrvd6XQw55JLLvnEJz7xox/96PDhw6gsWrSo2WwODQ0BaLfbnU4HgJlNTk4C+NGPfnT77bfPzs6ismrVql/6pV/63ve+9+Mf/xhzxsbGRkZGABw6dOiuu+5C5fLLL9+wYUOv19u3b9/hw4dRGR0dvfLKKyGnMZLIUKvV6na7qDSbzVqthndrtVrdbhfvZ82aNVu3bjUzAKdOnfra17720ksv4d2WLFny9ttvo9JoNOr1OuSDe/zxx/fu3YvTmNnFF1/82muvoXLnnXdeeumlAFqtVrfbRaXZbNZqNbxbq9Xqdrt4P2vWrNm6dauZodJqtbrdLt7PmjVrtm7damYAWq1Wt9tFpdls1mo1VKanp8fHx1FZv3795s2bcfZqt9udTgfAOeecA6DX6+HdbrzxxquuugqVdrvd6XQAmNnk5CQqDzzwwNNPP413O//883/84x+jMjY2NjIygkqr1ep2u3g/a9as2bp1q5lBTmMkkaGpqamHH34YwNDQULPZXLRoEd4jxvjYY48dOXIEFTNbtmzZunXrrrjiCjPDnJMnTz7yyCPf+c53fv7znwOYP3/+mjVrrrrqqkaj0e/3zznnnK9//etLliyB/D/5j//4j3/+539+/fXXAXzsYx+7+uqr//M//3PPnj2obN++fcWKFQCmpqYefvhhAENDQ81mc9GiRXiPGONjjz125MgRVMxs2bJl69atu+KKK8wMp4kxPvbYY0eOHEHFzJYtW7Zu3borrrjCzFCZmpp6+OGHAQwNDTWbzUWLFqHys5/9bHx8/OTJkwCuv/76devW4ez11FNPPfTQQwAuvfTSLVu2/N3f/d33v/99VGq12qZNm9asWYM5Tz311EMPPQTgvPPOu/vuu1E5derUt771rampqZMnTwIYGBj4rd/6rc997nN33nnnyZMnzWx8fPzXf/3XMSfG+Nhjjx05cgQVM1u2bNm6deuuuOIKM4O8m5HEWe3YsWPT09Pz5s2r1WpLlizBGbzzzjtHjx4FcMEFFyxcuBDy/+0nP/nJm2++CWDJkiXLli3DnE6n0263Udm1a9f555+PD+LYsWPT09Pz5s2r1WpLlizBmR07dmx6enrevHm1Wm3JkiWQ/4Wf/OQnx44dW7RoUb1eNzP87/R6vTfffLPf719wwQULFy7E/82xY8emp6fnzZtXq9WWLFkCOQMjCZEPwd/8zd/867/+K4D58+fv3LnzwgsvBDA7O9toNA4dOgRgeHj4nnvuGRgYgIi8HyMJkQ/Bc889NzExgcp55533u7/7u+ecc86LFVR+//d/f8uWLRCRMzCSEPlw/P3f//3+/fvxfj7xiU/8xV/8xdDQEETkDIwkRD40//Zv//bEE0+88sor/X4flY9+9KMjIyPXXHPN4OAgROTMjCREPmS9Xu+tt96amZlZsmTJ8PAwROR/wUhCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRyE9xRkkgiNx4cJWEkcuMeUBIyIjdGErkJ7ihJJJEbD46SMBK5cQ8oCRmRGyOJ3AR3lCSSyI0HR0kYidy4B5SEjMiNkURugjtKEknkxoOjJIxEbtwDSkJG5MZIIjfBHSWJJHLjwVESRiI37gElISNyYySRm+COkkQSufHgKAkjkRv3gJKQEbkxkshNcEdJIonceHCUhJHIjXtASciI3BhJ5Ca4oySRRG48OErCSOTGPaAkZERujCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIpIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikh4jCRERSY+RhIiIpMdIQkRE0mMkISIi6TGSEBGR9BhJiIhIeowkREQkPUYSIiKSHiMJERFJj5GEiIikx0hCRETSYyQhIiLpMZIQEZH0GEmIiEh6jCRERCQ9RhIiIurxPswAAAA3SURBVJIeIwkREUmPkYSIiKTHSEJERNJjJCEiIukxkhARkfQYSYiISHqMJEREJD1GEiIikp7/A0RrQ+wB4D8mAAAAAElFTkSuQmCC" style="max-width:100%;border-radius:8px"><figcaption>🖼 outputs/ex6a.png — 숫자 표를 칠해 만든 첫 영상</figcaption></figure>
+<div class="md"><p><strong>바꿔 보기</strong> — <code>vi examples/ex6a.py</code> 로 열어 블록의 위치 숫자와 색을 바꾸고 다시 실행합니다. 블록을 그림 밖으로 내보내면 어떻게 되는지도 봅니다.</p></div>
+<h3 class="step" id="p6s3">Step 3 — 오류 메시지는 아래에서 위로<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-6/3" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>오류가 나면 글자가 많이 쏟아져 겁이 나지만, 읽는 순서만 알면 됩니다. <strong>맨 아랫줄이 '무엇이' 틀렸는지, 그 바로 위가 '어디가' 틀렸는지</strong> 입니다. 일부러 틀린 예제로 연습합니다.</p></div>
+<div class="ftitle">▶ 예제 6-B — 일부러 틀린 프로그램</div><div class="cmd "><pre>python3 examples/ex6b.py</pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 — 오류가 나는 것이 정상입니다</span><pre class="out">Traceback (most recent call last):
+  File "/home/gildong/work/MV-day1/examples/ex6b.py", line 14, in &lt;module&gt;
+    main()
+  File "/home/gildong/work/MV-day1/examples/ex6b.py", line 11, in main
+    print(name, area(w, h), "화소")
+  File "/home/gildong/work/MV-day1/examples/ex6b.py", line 5, in area
+    return width * heigth
+NameError: name 'heigth' is not defined. Did you mean: 'height'?</pre></div>
+<div class="md"><ol><li><strong>맨 아랫줄</strong> — <code>NameError</code>: <code>heigth</code> 라는 이름이 없다. 혹시 <code>height</code>?</li><li><strong>바로 위</strong> — <code>line 5</code> 의 코드. 여기를 고친다.</li><li>그 위는 '누가 불렀나' — 5번 줄을 11번 줄이, 11번 줄을 14번 줄이 불렀다. 값이 이상할 때 거슬러 올라간다.</li></ol><p><code>vi +5 examples/ex6b.py</code> 처럼 <strong><code>+줄번호</code></strong> 를 붙이면 그 줄에서 바로 열립니다. 고치고 다시 실행해 두 줄이 나오면 됩니다.</p><table>
+<thead><tr><th>오류 이름</th><th>대개 이런 뜻</th><th>먼저 볼 곳</th></tr></thead>
+<tbody>
+<tr><td><code>NameError</code></td><td>없는 이름을 썼다</td><td>오타 · 따옴표 빠뜨림 · 빈칸 <code>____</code></td></tr>
+<tr><td><code>IndentationError</code></td><td>들여쓰기가 맞지 않다</td><td>그 줄과 윗줄의 공백 수</td></tr>
+<tr><td><code>SyntaxError</code></td><td>문법이 틀렸다</td><td>그 줄 또는 <strong>바로 윗줄</strong> 의 괄호 · 콜론</td></tr>
+<tr><td><code>ModuleNotFoundError</code></td><td>패키지가 없다</td><td>가상환경에 들어갔는가</td></tr>
+<tr><td><code>FileNotFoundError</code></td><td>그 경로에 파일이 없다</td><td><code>pwd</code> — 어디서 실행했는가</td></tr>
+</tbody>
+</table></div>
+<section class="ex"><h3>✏️ 괄호 넣기 6 — Python 과 영상</h3><p class="lead2">이번 교시 내용을 한 단락으로 정리한 글입니다. 글 속 빈칸에 <b>직접 입력</b> 하고 채점하세요 (이 페이지에서 바로). 막히면 칸 옆 💡 — 누를 때마다 단서가 하나씩 (찾을 곳 → 첫 글자 → 정답).</p><div class="bq" data-key="eyJhIjogW1sic291cmNlIl0sIFsiZGVhY3RpdmF0ZSJdLCBbInBpcCIsICJwaXAzIl0sIFsiMzYwIl0sIFsieSJdLCBbIlIiXSwgWyLslYTrnpgiLCAi7JWE656r7KSEIiwgIuuniOyngOuniSJdXSwgImgiOiBbWyLwn5ONIFN0ZXAgMSDrqoXroLkg65GY7Ke4IOykhCDCtyDsmIHslrQgNuq4gOyekCIsICLwn5SOIHMgXyBfIF8gXyBfIiwgIuKchSBzb3VyY2UiXSwgWyLwn5ONIFN0ZXAgMSDtkZwg65GY7Ke4IOykhCDCtyDsmIHslrQgMTDquIDsnpAiLCAi8J+UjiBhY3RpdmF0ZSDsnZgg67CY64yAIiwgIuKchSBkZWFjdGl2YXRlIl0sIFsi8J+TjSBTdGVwIDEg66qF66C5IOyFi+ynuCDspIQgwrcg7JiB7Ja0IDPquIDsnpAiLCAi8J+UjiBwIF8gXyIsICLinIUgcGlwIl0sIFsi8J+TjSBTdGVwIDIg7ZGcIOyyqyDspIQgwrcg7Iir7J6QIiwgIvCflI4g66i87KCAIOyYpOuKlCDsiKvsnpAiLCAi4pyFIDM2MCJdLCBbIvCfk40gU3RlcCAyIO2RnCDrkZjsp7gg7KSEIMK3IOyYgeyWtCAx6riA7J6QIiwgIvCflI4g7IS466GcIOyijO2RnCIsICLinIUgeSJdLCBbIvCfk40gU3RlcCAyIO2RnCDshYvsp7gg7KSEIMK3IOyYgeyWtCAx6riA7J6QIiwgIvCflI4gUmVkIiwgIuKchSBSIl0sIFsi8J+TjSBTdGVwIDMg7Iic7IScIDHrsoggwrcg7ZWc6riAIDLquIDsnpAiLCAi8J+UjiDsnITsnZgg67CY64yAIiwgIuKchSDslYTrnpgiXV19"><p>가상환경에 들어가는 명령은 <input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> ~/venv/ja/bin/activate 이고, 나오는 명령은 <input size="7" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 들어가면 프롬프트 앞에 (ja) 가 붙는다. 패키지는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> install 로 설치한다.</p><p>영상의 모양이 (360, 480, 3) 이면 세로는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 줄이다. 화소 하나를 가리킬 때는 image[<input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button>, x] 로 세로를 먼저 쓴다. OpenCV 의 색 순서는 B, G, <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. 오류 메시지는 맨 <input size="6" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 줄부터 읽는다.</p><div><button class="main" type="button">채점</button><button class="reset" type="button">다시</button><span class="sc"></span></div><div class="hints"></div></div></section>
+<div class="summary"><b>📌 정리 — 세 줄 요약</b><ul><li>새 터미널마다 <strong><code>source ~/venv/ja/bin/activate</code></strong> — 프롬프트의 <code>(ja)</code> 확인</li><li>영상 = 숫자 표 — <strong>세로 먼저 <code>[y, x]</code>, 색은 B · G · R</strong></li><li>오류는 <strong>맨 아랫줄 (무엇) → 바로 위 (어디)</strong></li></ul></div>
+<div class="phead" id="p7"><div class="pno">7교시</div><div><h2>노트북 정보 — 글자에서 숫자를 꺼내 표로 남기기</h2><div class="pt">16:00–16:50 · 🧰 <code>blank7</code> · <code>todo7</code> · <code>check7</code> · <code>ex7a</code> · <code>ex7b</code></div></div></div><div class="goals"><b>학습 목표</b><ul><li>명령의 출력에서 <strong>필요한 숫자만</strong> 꺼내는 함수를 완성할 수 있다</li><li>dict 를 <strong>마크다운 표</strong> 로 바꾸는 함수를 처음부터 쓸 수 있다</li><li><code>ctags</code> 로 <strong>함수가 정의된 곳으로 점프</strong> 할 수 있다</li></ul><div class="flow"><span>Step 1 있는 그대로 보기</span> → <span>Step 2 꺼내기</span> → <span>빈칸 7</span> → <span>직접 구현 7</span> → <span>Step 3 ctags</span> → <span>괄호 7</span></div></div>
+<div class="anim">🎬 <b>애니메이션</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-7" target="_blank">D1-7 노트북 정보</a> — 명령의 글자에서 숫자를 꺼내 표로 만드는 과정을 봅니다.</div>
+<div class="goal1"><b>🎯 이번 교시 한 문장</b> — 내 노트북의 <strong>버전 · 메모리 · 남은 디스크</strong> 를 프로그램으로 읽어 <strong><code>LAPTOP.md</code></strong> 로 남깁니다.</div>
+<h3 class="step" id="p7s1">Step 1 — 먼저 있는 그대로 본다<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-7/1" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>되던 것이 안 되는 날 가장 먼저 묻는 것이 <strong>'버전이 뭐예요? 디스크는 남았어요?'</strong> 입니다. 오늘 적어 두면 그날 비교할 수 있습니다. 프로그램으로 읽으려면 먼저 컴퓨터가 어떤 글자를 주는지 봐야 합니다.</p></div>
+<div class="ftitle">▶ 예제 7-A</div><div class="cmd "><pre>cd ~/work/MV-day1 &amp;&amp; source ~/venv/ja/bin/activate
+python3 examples/ex7a.py</pre><button class="cp" type="button">복사</button></div>
+<div class="outw"><span>📺 출력 모양 — 값은 노트북마다 다릅니다</span><pre class="out">[OS]
+Ubuntu 22.04.… LTS
+
+[커널]
+6.….…-…-generic
+…
+[free]
+total        used        free      shared  buff/cache   available
+Mem:           15731        …
+Swap:          …
+
+[df]
+/dev/nvme0n1p…   98G   21G   73G  23% /</pre></div>
+<div class="xplt">📖 출력 읽는 법</div><table class="xpl"><tr><th>출력</th><th>이렇게 읽는다</th></tr><tr><td>Mem: 15731 …</td><td><code>free -m</code> — 단위 MB. 첫 숫자가 전체, 마지막 <code>available</code> 이 <strong>새 프로그램이 쓸 수 있는</strong> 양</td></tr><tr><td>98G 21G 73G 23% /</td><td><code>df -BG /</code> — 전체 · 사용 · <strong>남음</strong> · 사용률 · 붙은 자리</td></tr></table>
+<h3 class="step" id="p7s2">Step 2 — 필요한 조각만 꺼내기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-7/2" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p>사람은 눈으로 숫자를 골라 읽지만 프로그램에게는 <strong>규칙</strong> 을 알려 줘야 합니다. 모양이 정해진 글자는 <strong>정규식</strong> 으로, 칸이 공백으로 나뉜 표는 <strong><code>split()</code></strong> 으로 꺼냅니다.</p></div>
+<div class="xplt">🔍 오늘 쓰는 도구 셋</div><table class="xpl"><tr><th>코드</th><th>무슨 뜻인가</th></tr><tr><td>re.search(r"(\d+\.\d+)", text)</td><td>글 안에서 '숫자.숫자' 모양을 찾는다. 못 찾으면 <code>None</code></td></tr><tr><td>m.group(1)</td><td>첫째 <code>( )</code> 로 묶은 조각</td></tr><tr><td>"a  b   c".split()</td><td>공백이 몇 칸이든 잘라 <code>['a', 'b', 'c']</code> — 번호는 <strong>0 부터</strong></td></tr><tr><td>"73G".rstrip("G")</td><td>오른쪽 끝의 G 를 떼어 <code>"73"</code> — <code>int()</code> 로 숫자로</td></tr></table>
+<section class="ex blank"><h3>✏️ 빈칸 채우기 7 — 글자에서 숫자 꺼내기</h3><p>네 군데가 비어 있습니다.</p><div class="ftitle">📄 MV-day1/exercises/blank7.py</div><div class="cmd code"><pre>"""빈칸 채우기 7 — 노트북이 찍어 준 글자에서 필요한 숫자만 꺼내기."""
+import re
+
+
+def parse_version(text):
+    """'Ubuntu 22.04.5 LTS' → '22.04'"""
+    m = re.____(r"(\d+\.\d+)", text)                <span class="c"># ① 글 안에서 패턴 찾기</span>
+    if m is None:
+        return "unknown"
+    return m.group(____)                                  <span class="c"># ② 첫 번째 ( ) 의 번호</span>
+
+
+def parse_memory(text):
+    """free -m 의 출력에서 전체 메모리 [MB] 를 정수로"""
+    for line in text.splitlines():
+        if line.startswith(____):                    <span class="c"># ③ 어느 줄인가</span>
+            return int(line.split()[1])
+    return 0
+
+
+def parse_disk(text):
+    """'/dev/nvme0n1p5  98G  21G  73G  23% /' → 남은 용량 73"""
+    return int(text.split()[____].rstrip("G"))            <span class="c"># ④ 몇 번째 칸인가 (0 부터 센다)</span>
+
+
+if __name__ == "__main__":
+    print("버전", parse_version("Ubuntu 22.04.5 LTS"))
+    print("메모리", parse_memory("        total  used  free\nMem:    15731  3120  9000\nSwap:   2047  0  2047"), "MB")
+    print("남은 디스크", parse_disk("/dev/nvme0n1p5  98G  21G  73G  23% /"), "GB")</pre><button class="cp" type="button">복사</button></div>
+<div class="ftitle">▶ 풀기</div><div class="cmd "><pre>vi exercises/blank7.py               <span class="c"># ____ 를 지우고 채운 뒤 :wq</span>
+python3 exercises/blank7.py          <span class="c"># 버전 22.04 · 메모리 15731 MB · 남은 디스크 73 GB</span></pre><button class="cp" type="button">복사</button></div>
+<div class="bh" data-h="W1si8J+TjSBTdGVwIDIg7ZGcIOyyqyDspIQgwrcg7JiB7Ja0IDbquIDsnpAiLCAi8J+UjiAn7LC+64ukJyDCtyBzIF8gXyBfIF8gXyIsICLinIUgc2VhcmNoIl0sIFsi8J+TjSBTdGVwIDIg7ZGcIOuRmOynuCDspIQgwrcg7Iir7J6QIDHqsJwiLCAi8J+UjiDssqvsp7gg6rSE7Zi4IiwgIuKchSAxIl0sIFsi8J+TjSBTdGVwIDEg7Lac66Cl7J2YIGZyZWUg67aA67aEIMK3IOuUsOyYtO2RnOq5jOyngCIsICLwn5SOIOyghOyytCDrqZTrqqjrpqzqsIAg7KCB7Z6MIOykhOydmCDssqsg6riA7J6Q65OkIMK3IFwiTSBfIF8gOlwiIiwgIuKchSBcIk1lbTpcIiJdLCBbIvCfk40gU3RlcCAxIOy2nOugpeydmCBkZiDspIQgwrcg7Iir7J6QIDHqsJwiLCAi8J+UjiDsnqXsuZggMCDCtyDsoITssrQgMSDCtyDsgqzsmqkgMiDCtyDrgqjsnYwgXyIsICLinIUgMyJdXQ=="><div class="hd">💡 빈칸 채우기 7 — 단계별 힌트</div><div class="tip">막힌 빈칸의 버튼을 누르세요 — 누를 때마다 하나씩: <b>1 찾을 곳 · 글자 모양 → 2 뜻 · 첫 글자 → 3 정답</b>. 힌트를 적게 쓸수록 좋습니다.</div><div class="row"><span class="no">①</span><code>m = re.<mark>____ ①</mark>(r"(\d+\.\d+)", text)</code><button>💡 힌트 1/3</button><div class="hs"></div></div><div class="row"><span class="no">②</span><code>return m.group(<mark>____ ②</mark>)</code><button>💡 힌트 1/3</button><div class="hs"></div></div><div class="row"><span class="no">③</span><code>if line.startswith(<mark>____ ③</mark>):</code><button>💡 힌트 1/3</button><div class="hs"></div></div><div class="row"><span class="no">④</span><code>int(text.split()[<mark>____ ④</mark>].rstrip("G"))</code><button>💡 힌트 1/3</button><div class="hs"></div></div></div></section>
+<section class="ex todo"><h3>✍️ 직접 구현 7 — dict 를 마크다운 표로 — <code>info_table()</code></h3><p>꺼낸 값들은 dict 에 모입니다. 이것을 표 글자로 바꾸는 함수를 <strong>처음부터</strong> 씁니다. 표는 줄의 모임이므로 <strong>줄을 리스트에 모아 마지막에 잇는</strong> 방식이 쉽습니다.</p><div class="ftitle">📄 MV-day1/exercises/todo7.py</div><div class="cmd code"><pre>"""직접 구현 7 — 노트북 정보를 마크다운 표로 만들기 (LAPTOP.md 의 본문)."""
+
+
+def info_table(info):
+    """dict 를 마크다운 표 글자로 바꾼다.
+
+    info = {"OS": "Ubuntu 22.04", "메모리": "15731 MB"} 이면 결과는 아래 네 줄 (줄마다 끝에 "\\n"):
+
+        | 항목 | 값 |
+        | --- | --- |
+        | OS | Ubuntu 22.04 |
+        | 메모리 | 15731 MB |
+    """
+    raise NotImplementedError</pre><button class="cp" type="button">복사</button></div>
+<div class="ftitle">▶ 구현 · 점검</div><div class="cmd "><pre>vi exercises/todo7.py                <span class="c"># raise 줄을 지우고 구현</span>
+python3 checks/check7.py             <span class="c"># 🔎 여섯 줄이 모두 ✅</span>
+python3 examples/ex7b.py             <span class="c"># ▶ 예제 7-B: LAPTOP.md 만들기</span>
+cat LAPTOP.md</pre><button class="cp" type="button">복사</button></div>
+<div class="th" data-h="WyLrqLjrpqwg65GQIOykhOu2gO2EsCDigJQgPGNvZGU+bGluZXMgPSBbXCJ8IO2VreuqqSB8IOqwkiB8XCIsIFwifCAtLS0gfCAtLS0gfFwiXTwvY29kZT4iLCAiZGljdCDrpbwg64+M66mwIO2VnCDspITslKkg4oCUIDxjb2RlPmZvciBrZXksIHZhbHVlIGluIGluZm8uaXRlbXMoKTo8L2NvZGU+IOyViOyXkOyEnCA8Y29kZT5saW5lcy5hcHBlbmQoZlwifCB7a2V5fSB8IHt2YWx1ZX0gfFwiKTwvY29kZT4iLCAi66eI7KeA66eJ7JeQIOydtOyWtCDrtpnsnbTquLAg4oCUIDxjb2RlPnJldHVybiBcIlxcblwiLmpvaW4obGluZXMpICsgXCJcXG5cIjwvY29kZT4iXQ=="><button type="button">💡 힌트 1/3</button><div class="hs"></div></div></section>
+<div class="outw"><span>📺 출력 모양 (ex7b.py)</span><pre class="out"># 내 노트북
+
+| 항목 | 값 |
+| --- | --- |
+| OS | Ubuntu 22.04.… LTS |
+| 버전 | 22.04 |
+| 커널 | 6.…-generic |
+| CPU | … |
+| Python | 3.10.… |
+| 메모리 | 15731 MB |
+| 남은 디스크 | 73 GB |
+
+저장: LAPTOP.md</pre></div>
+<h3 class="step" id="p7s3">Step 3 — ctags — 정의된 곳으로 점프하기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-7/3" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3>
+<div class="why"><b class="t">🤔 왜 하나요?</b><p><code>ex7b.py</code> 는 <code>collect()</code> 를 부르지만 그 내용은 다른 파일에 있습니다. 파일이 수십 개인 로봇 소스에서는 찾는 데만 한참이 걸립니다. <strong>ctags</strong> 는 '이 이름은 어느 파일 몇 번째 줄에 있다' 는 색인을 만들어, vi 에서 키 하나로 건너가게 해 줍니다.</p></div>
+<div class="ftitle">⌨ 터미널에서</div><div class="cmd "><pre>cd ~/work/MV-day1
+ctags -R .                           <span class="c"># 색인 파일 tags 를 만든다 (소스를 고쳤으면 다시)</span>
+vi examples/ex7b.py                  <span class="c"># /collect 로 찾아가 커서를 올리고 Ctrl+]</span></pre><button class="cp" type="button">복사</button></div>
+<div class="md"><table>
+<thead><tr><th>하고 싶은 일</th><th>키</th></tr></thead>
+<tbody>
+<tr><td>커서 아래 이름의 <strong>정의로 점프</strong></td><td><code>Ctrl+]</code></td></tr>
+<tr><td>점프하기 전으로 <strong>돌아오기</strong></td><td><code>Ctrl+t</code></td></tr>
+<tr><td>이름으로 바로 열기</td><td><code>vi -t collect</code> · vi 안에서는 <code>:tag collect</code></td></tr>
+</tbody>
+</table><p><strong>해 보기</strong> — <code>collect</code> 에서 점프 → <code>sysinfo.py</code> 가 열리면 그 안의 <code>cpu_name</code> 에서 한 번 더 점프 → <code>Ctrl+t</code> 두 번으로 돌아옵니다.</p></div>
+<section class="ex"><h3>✏️ 괄호 넣기 7 — 정보 꺼내기</h3><p class="lead2">이번 교시 내용을 한 단락으로 정리한 글입니다. 글 속 빈칸에 <b>직접 입력</b> 하고 채점하세요 (이 페이지에서 바로). 막히면 칸 옆 💡 — 누를 때마다 단서가 하나씩 (찾을 곳 → 첫 글자 → 정답).</p><div class="bq" data-key="eyJhIjogW1sic2VhcmNoIl0sIFsiTm9uZSJdLCBbInNwbGl0Il0sIFsiMCJdLCBbIml0ZW1zIl0sIFsiXSJdLCBbInQiXV0sICJoIjogW1si8J+TjSBTdGVwIDIg7ZGcIOyyqyDspIQgwrcg7JiB7Ja0IDbquIDsnpAiLCAi8J+UjiAn7LC+64ukJyIsICLinIUgc2VhcmNoIl0sIFsi8J+TjSBTdGVwIDIg7ZGcIOyyqyDspIQgwrcg7JiB7Ja0IDTquIDsnpAiLCAi8J+UjiAn7JeG7J2MJyDCtyBOIF8gXyBfIiwgIuKchSBOb25lIl0sIFsi8J+TjSBTdGVwIDIg7ZGcIOyFi+ynuCDspIQgwrcg7JiB7Ja0IDXquIDsnpAiLCAi8J+UjiAn7Kq86rCc64ukJyDCtyBzIF8gXyBfIF8iLCAi4pyFIHNwbGl0Il0sIFsi8J+TjSBTdGVwIDIg7ZGcIOyFi+ynuCDspIQgwrcg7Iir7J6QIiwgIvCflI4gMSDsnbQg7JWE64uI64ukIiwgIuKchSAwIl0sIFsi8J+TjSDsp4HsoJEg6rWs7ZiEIDcg7Z6M7Yq4IDIgwrcg7JiB7Ja0IDXquIDsnpAiLCAi8J+UjiAn7ZWt66qp65OkJyDCtyBpIF8gXyBfIF8iLCAi4pyFIGl0ZW1zIl0sIFsi8J+TjSBTdGVwIDMg7ZGcIOyyqyDspIQgwrcg6riw7Zi4IDHqsJwiLCAi8J+UjiDri6vripQg64yA6rSE7Zi4IiwgIuKchSBdIl0sIFsi8J+TjSBTdGVwIDMg7ZGcIOuRmOynuCDspIQgwrcg7JiB7Ja0IDHquIDsnpAiLCAi8J+UjiB0YWcg7J2YIOyyqyDquIDsnpAiLCAi4pyFIHQiXV19"><p>글 안에서 정규식 모양을 찾는 함수는 re.<input size="5" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이고, 못 찾으면 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 을 돌려준다. 공백으로 나뉜 글자를 조각내는 메서드는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이며 조각의 번호는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 부터 센다.</p><p>dict 의 열쇠와 값을 함께 도는 메서드는 <input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다. vi 에서 정의로 점프하는 키는 Ctrl+<input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button>, 돌아오는 키는 Ctrl+<input size="4" autocomplete="off" spellcheck="false"><button class="hb" type="button">💡</button> 이다.</p><div><button class="main" type="button">채점</button><button class="reset" type="button">다시</button><span class="sc"></span></div><div class="hints"></div></div></section>
+<div class="summary"><b>📌 정리 — 세 줄 요약</b><ul><li>먼저 <strong>있는 그대로</strong> 보고, 그다음 규칙을 정한다</li><li>모양이 있으면 <strong><code>re.search</code></strong>, 칸이 나뉘면 <strong><code>split()</code></strong></li><li><strong><code>ctags -R .</code> → <code>Ctrl+]</code> · <code>Ctrl+t</code></strong> 로 소스를 걸어 다닌다</li></ul></div>
+<div class="phead" id="p8"><div class="pno">8교시</div><div><h2>과제 · 정리 — 개발 환경 v0.1 을 기록하고 제출하기</h2><div class="pt">17:00–17:50 · 🧰 <code>todo8</code> · <code>check8</code> · <code>ex8a</code> · <code>ex8b</code></div></div></div><div class="goals"><b>학습 목표</b><ul><li>내 노트북이 <strong>수업 조건을 만족하는지</strong> 프로그램으로 판정할 수 있다</li><li>작업을 <strong>git 으로 커밋</strong> 하고 마지막 커밋으로 돌아갈 수 있다</li><li>정해진 형식으로 묶어 <strong>제출</strong> 할 수 있다</li></ul><div class="flow"><span>과제 (기본 · 심화 · 도전)</span> → <span>git 커밋</span> → <span>제출</span> → <span>한 장 요약</span></div></div>
+<div class="anim">🎬 <b>애니메이션</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-8" target="_blank">D1-8 과제 · 제출</a> — 과제 세 단계와 커밋으로 돌아가기, 제출 순서를 봅니다.</div>
+<div class="goal1"><b>🎯 이번 교시 한 문장</b> — 도구 버전과 조건 판정을 <strong>한 장 (<code>ENV.md</code>)</strong> 에 담아 <strong>개발 환경 v0.1</strong> 을 완성하고 제출합니다.</div>
+<div class="md"><h3 id="p8s1">과제 — 세 단계<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-8/1" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3><table>
+<thead><tr><th>단계</th><th>할 일</th><th>확인</th></tr></thead>
+<tbody>
+<tr><td><strong style="white-space:nowrap">기본</strong></td><td>점검 3 · 4 · 5 · 6 · 7 을 모두 통과하고 <code>LAPTOP.md</code> 를 만들어 git 커밋 후 제출</td><td>다섯 점검이 모두 🎉</td></tr>
+<tr><td><strong style="white-space:nowrap">심화</strong></td><td><code>exercises/todo8.py</code> 의 <code>check_table()</code> 을 구현 → <code>ex8a.py</code> 로 <strong><code>ENV.md</code></strong> 만들기</td><td><code>python3 checks/check8.py</code> 세 줄 ✅</td></tr>
+<tr><td><strong style="white-space:nowrap">도전</strong></td><td><code>memory_percent()</code> 를 구현 → <code>ex8b.py</code> 로 20초 동안 메모리 사용률을 기록하고 최댓값 찾기</td><td><code>python3 checks/check8.py --mem</code> 여섯 줄 ✅</td></tr>
+</tbody>
+</table></div>
+<div class="ftitle">⌨ [기본] 다섯 점검을 한 번에</div><div class="cmd "><pre>cd ~/work/MV-day1 &amp;&amp; source ~/venv/ja/bin/activate
+for n in 3 4 5 6 7; do python3 checks/check$n.py | tail -1; done       <span class="c"># 다섯 줄 모두 🎉</span></pre><button class="cp" type="button">복사</button></div>
+<section class="ex todo"><h3>✍️ 직접 구현 8 — 조건 판정표 — <code>check_table()</code> · <code>memory_percent()</code></h3><p><strong>[심화]</strong> 7교시의 <code>info_table()</code> 에 '판정' 한 칸을 더한 함수입니다. 없는 값 · 모자란 값 · 충분한 값을 <strong>어떤 순서로 물을지</strong> 먼저 정하세요. <strong>[도전]</strong> 은 빈칸 7 의 <code>re.search</code> 를 두 번 쓰면 됩니다.</p><div class="ftitle">📄 MV-day1/exercises/todo8.py</div><div class="cmd code"><pre>"""과제 8 — 내 노트북이 4주 과정의 조건을 만족하는지 판정하기."""
+
+
+def check_table(have, need):
+    """[심화] 내 값(have) 과 필요한 값(need) 을 나란히 놓고 판정한 마크다운 표 글자를 만든다.
+
+    - 첫 줄 '| 항목 | 필요 | 내 노트북 | 판정 |' , 둘째 줄 '| --- | --- | --- | --- |'
+    - 행의 순서: need 의 열쇠 순서대로
+    - 내 값이 필요한 값 이상이면 'OK', 모자라면 '부족', have 에 그 열쇠가 없으면 값은 '-' · 판정은 '확인 필요'
+    - 줄마다 끝에 '\\n'
+
+    check_table({"메모리 GB": 15, "남은 디스크 GB": 12}, {"메모리 GB": 8, "남은 디스크 GB": 20, "코어": 4}) →
+
+        | 항목 | 필요 | 내 노트북 | 판정 |
+        | --- | --- | --- | --- |
+        | 메모리 GB | 8 | 15 | OK |
+        | 남은 디스크 GB | 20 | 12 | 부족 |
+        | 코어 | 4 | - | 확인 필요 |
+    """
+    raise NotImplementedError
+
+
+def memory_percent(text):
+    """[도전] /proc/meminfo 의 글자에서 '쓰는 중인 메모리' 의 비율 [%] 을 소수 첫째 자리까지 구한다.
+
+    MemTotal:       16000000 kB
+    MemFree:         2000000 kB
+    MemAvailable:   12000000 kB     →  (16000000 - 12000000) / 16000000 × 100 = 25.0
+
+    - MemFree 가 아니라 MemAvailable 을 쓴다 (리눅스는 남는 메모리를 캐시로 쓰고 필요하면 돌려준다)
+    - 둘 중 하나라도 찾지 못하면 None
+    """
+    raise NotImplementedError</pre><button class="cp" type="button">복사</button></div>
+<div class="ftitle">▶ 구현 · 점검</div><div class="cmd "><pre>vi exercises/todo8.py                <span class="c"># check_table() 구현</span>
+python3 checks/check8.py             <span class="c"># 🔎 [심화] 세 줄 ✅</span>
+python3 examples/ex8a.py             <span class="c"># ▶ 예제 8-A: ENV.md 만들기</span>
+cat ENV.md</pre><button class="cp" type="button">복사</button></div>
+<div class="th" data-h="WyJb7Ius7ZmUXSDtlonsnZgg7Iic7ISc64qUIG5lZWQg6rCAIOygle2VqeuLiOuLpCDigJQgPGNvZGU+Zm9yIGtleSwgd2FudCBpbiBuZWVkLml0ZW1zKCk6PC9jb2RlPiIsICJb7Ius7ZmUXSA8c3Ryb25nPuyeiOuKlOyngOu2gO2EsDwvc3Ryb25nPiDrrLvsirXri4jri6Qg4oCUIDxjb2RlPmlmIGtleSBub3QgaW4gaGF2ZTo8L2NvZGU+IOydtOuptCDqsJLsnYAgPGNvZGU+LTwvY29kZT4sIO2MkOygleydgCA8Y29kZT7tmZXsnbgg7ZWE7JqUPC9jb2RlPiIsICJb7Ius7ZmUXSDsnojsnLzrqbQgPGNvZGU+aGF2ZVtrZXldICZndDs9IHdhbnQ8L2NvZGU+IOuhnCA8Y29kZT5PSzwvY29kZT4gLyA8Y29kZT7rtoDsobE8L2NvZGU+IOKAlCDrmJHqsJnsnLzrqbQgT0siLCAiW+uPhOyghF0g7Yyo7YS0IOuRmCDigJQgPGNvZGU+clwiTWVtVG90YWw6XFxzKyhcXGQrKVwiPC9jb2RlPiDCtyA8Y29kZT5yXCJNZW1BdmFpbGFibGU6XFxzKyhcXGQrKVwiPC9jb2RlPiwg7ZWY64KY652864+EIE5vbmUg7J2066m0IDxjb2RlPnJldHVybiBOb25lPC9jb2RlPiIsICJb64+E7KCEXSA8Y29kZT5yb3VuZCgo7KCE7LK0IC0g6rCA64qlKSAvIOyghOyytCAqIDEwMCwgMSk8L2NvZGU+IOKAlCDqurzrgrgg6riA7J6Q64qUIDxjb2RlPmludCgpPC9jb2RlPiDroZwg67CU6r68IOuSpCDqs4TsgrDtlanri4jri6QiXQ=="><button type="button">💡 힌트 1/5</button><div class="hs"></div></div></section>
+<div class="outw"><span>📺 출력 모양 (ex8a.py) — 오늘의 결과물</span><pre class="out"># 개발 환경 v0.1 — 내 노트북
+
+## 도구
+
+| 항목 | 값 |
+| --- | --- |
+| OS | Ubuntu 22.04.… LTS |
+| Python | 3.10.… |
+| vim | VIM - Vi IMproved 8.2 |
+| git | git version 2.34.… |
+| OpenCV (가상환경 ja) | … |
+
+## 4주 과정의 조건
+
+| 항목 | 필요 | 내 노트북 | 판정 |
+| --- | --- | --- | --- |
+| 메모리 GB | 8 | 15 | OK |
+| 남은 디스크 GB | 20 | 73 | OK |
+| CPU 코어 | 4 | 8 | OK |
+
+저장: ENV.md</pre></div>
+<div class="md"><p><strong>'부족' 이 나왔다면</strong> 오류가 아니라 알아낸 것입니다. 강사에게 보여 주고 오늘 안에 방법을 정합니다 (디스크 정리 · 팀 노트북 함께 쓰기). 필요한 값은 수업 기준이며 <code>ex8a.py</code> 의 <code>NEED</code> 에 적혀 있습니다.</p></div>
+<div class="ftitle">▶ [도전] 예제 8-B — 20초 기록 (그동안 다른 터미널에서 Firefox 를 여러 개 열어 보세요)</div><div class="cmd "><pre>python3 checks/check8.py --mem
+python3 examples/ex8b.py
+sort -k2 -n mem.log | tail -1         <span class="c"># 터미널 명령으로도 최댓값을 확인</span></pre><button class="cp" type="button">복사</button></div>
+<div class="md"><h3 id="p8s2">git 으로 오늘의 작업 남기기<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-8/2" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3><p>내일부터는 남이 쓴 소스도 고칩니다. <strong>고치기 전 상태로 돌아갈 수 있어야</strong> 마음 놓고 고칠 수 있습니다. 처음 한 번은 <strong>자신의 이름과 메일</strong> 을 넣어야 커밋이 됩니다.</p><p>3교시의 <code>~/bootcamp2</code> 는 <strong>강사의 저장소를 받은 것</strong> 이고, 지금 <code>~/work/MV-day1</code> 안에 만드는 것은 <strong>여러분의 저장소</strong> 입니다. 둘은 서로 상관없으므로 마음껏 커밋해도 됩니다.</p></div>
+<div class="ftitle">⌨ 처음 한 번 — 따옴표 안을 자기 것으로</div><div class="cmd "><pre>git config --global user.name  "홍길동"
+git config --global user.email "내 메일 주소"</pre><button class="cp" type="button">복사</button></div>
+<div class="ftitle">⌨ 커밋하고, 일부러 망가뜨리고, 돌아오기</div><div class="cmd "><pre>cd ~/work/MV-day1
+printf 'tags\n__pycache__/\n' &gt; .gitignore     <span class="c"># 저절로 생기는 파일은 빼고</span>
+git init -q &amp;&amp; git add -A
+git commit -q -m "Day 1: 개발 환경 v0.1"
+git log --oneline                             <span class="c"># 커밋 한 줄이 보이면 성공</span>
+echo "망가뜨리기 (((" &gt;&gt; exercises/todo7.py   <span class="c"># 일부러 망가뜨린다</span>
+git status -s                                 <span class="c"># M = 바뀐 파일</span>
+git restore exercises/todo7.py                <span class="c"># 마지막 커밋의 모습으로</span>
+python3 checks/check7.py | tail -1            <span class="c"># 🎉 — 돌아왔다</span></pre><button class="cp" type="button">복사</button></div>
+<div class="md"><h3 id="p8s3">제출<a class="sc" href="https://imguru-mooc.github.io/bootcamp2/MV-day1/animation.html#d1-8/3" target="_blank" title="이 Step 의 애니메이션">🎬 장면</a></h3><p>폴더를 묶어 <strong><code>이름_학번.tar.gz</code></strong> 로 만들어 메일로 냅니다. <strong>받는 주소는 강사가 칠판에 적어 둔 것</strong> 을 쓰고, 제목은 <code>[Day 1 과제] 이름_학번</code> 입니다. Firefox 에서 웹메일로 보내면 됩니다.</p></div>
+<div class="ftitle">⌨ 묶기 — 이름과 학번을 자기 것으로</div><div class="cmd "><pre>cd ~/work &amp;&amp; tar czf 홍길동_20270001.tar.gz --exclude=__pycache__ --exclude=.git MV-day1
+tar tzf 홍길동_20270001.tar.gz | head -5          <span class="c"># 안에 무엇이 들었나 확인</span>
+ls -lh 홍길동_20270001.tar.gz                     <span class="c"># 크기</span></pre><button class="cp" type="button">복사</button></div>
+<div class="anim">📝 <b>복습</b> <a href="https://imguru-mooc.github.io/bootcamp2/MV-day1/review_quiz.html" target="_blank">Day 1 복습 워크시트</a> — 1~8교시 24문항. 채점한 뒤 틀린 문항의 해설과 🎬 장면을 다시 보고, <b>제출 (오답 정리) → 텍스트 복사</b> 로 제출합니다.</div>
+<div class="md"><h3>최종 체크리스트</h3><ul><li>☐ 전원을 켜면 Ubuntu 로 들어가고 내 계정으로 로그인된다</li><li>☐ 점검 3 · 4 · 5 · 6 · 7 이 모두 🎉</li><li>☐ <code>outputs/ex6a.png</code> 에 블록 세 개가 보인다</li><li>☐ <code>LAPTOP.md</code> 와 (심화) <code>ENV.md</code> 에 내 노트북의 값이 적혀 있다</li><li>☐ <code>git log</code> 에 커밋이 있고 <code>이름_학번.tar.gz</code> 를 메일로 냈다</li><li>☐ 집에서 전원을 꽂고 <code>sudo apt -y upgrade</code> → 재부팅 (수업 뒤)</li></ul></div>
+<div class="ftitle">📋 한 장 요약 — 내일부터 매일 쓰는 명령</div><div class="cmd "><pre><span class="c"># ── 시작할 때마다 ───────────────────────────────────────────</span>
+bash ~/ja_get.sh 2                           <span class="c"># 내일의 자료 → ~/work/MV-day2   (손으로: git pull → sparse-checkout add → cp -r)</span>
+source ~/venv/ja/bin/activate                <span class="c"># 가상환경 — 프롬프트에 (ja)</span>
+<span class="c"># ── 터미널 ─────────────────────────────────────────────────</span>
+pwd ; ls -l                                  <span class="c"># 지금 어디 · 무엇이 있나</span>
+cp -r 원본 사본 ; mv 옛것 새것 ; rm 파일     <span class="c"># rm 은 되돌릴 수 없다</span>
+chmod +x run.sh &amp;&amp; ./run.sh                  <span class="c"># 실행 권한 → 실행</span>
+grep -c ERROR 파일 &gt; 결과.txt                <span class="c"># 찾아 세어 저장</span>
+<span class="c"># ── vi ────────────────────────────────────────────────────</span>
+<span class="c">#   i 입력  Esc 명령  :wq 저장·종료  :q! 버리기  dd 줄 삭제  u 되돌리기  /글자 찾기  :%s/A/B/g 치환</span>
+<span class="c">#   :set paste 붙여 넣기 전   Ctrl+] 정의로 점프   Ctrl+t 돌아오기   vi +5 파일 = 5번 줄에서 열기</span>
+<span class="c"># ── Python ────────────────────────────────────────────────</span>
+python3 파일.py                              <span class="c"># 오류는 맨 아랫줄부터</span>
+<span class="c"># ── 점검 · 기록 · 제출 ─────────────────────────────────────</span>
+for n in 3 4 5 6 7 8; do python3 checks/check$n.py | tail -1; done
+git add -A &amp;&amp; git commit -m "Day 1: 무엇을 했나"     <span class="c"># 되돌리기: git restore 파일</span>
+cd ~/work &amp;&amp; tar czf 이름_학번.tar.gz --exclude=__pycache__ --exclude=.git MV-day1</pre><button class="cp" type="button">복사</button></div>
+<div class="summary"><b>📌 정리 — 세 줄 요약</b><ul><li>오늘 만든 길 — <strong>터미널 → vi → python3 → git</strong> — 을 4주 내내 씁니다</li><li>패키지는 <strong>가상환경</strong> 에, 내 코드는 <strong><code>~/work</code></strong> 에</li><li>돌아갈 자리를 만들고 고친다 — <strong>커밋 먼저</strong></li></ul></div>
+</main>
+<footer><div class="wrap">대구가톨릭대학교 부트캠프 (겨울) · 1주차 머신비전 · Day 1</div></footer>
+<script>
+function dec(s){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);})));}
+document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){
+ var t=b.parentNode.querySelector('pre').innerText;
+ function done(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사';},1200);}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb();});}else{fb();}
+ function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(a);}
+};});
+document.querySelectorAll('.bh').forEach(function(root){
+ var H=dec(root.getAttribute('data-h'));
+ root.querySelectorAll('.row').forEach(function(row,i){
+  var k=0,b=row.querySelector('button'),hs=row.querySelector('.hs'),h=H[i];
+  b.onclick=function(){if(k<h.length)k++;b.className='l'+k;
+   hs.innerHTML=h.slice(0,k).map(function(t){return '<div>'+t+'</div>';}).join('');
+   b.textContent=k<h.length?'💡 힌트 '+(k+1)+'/'+h.length:'✔ 힌트 끝';};
+ });
+});
+document.querySelectorAll('.bq').forEach(function(root){
+ var K=dec(root.getAttribute('data-key')),ins=root.querySelectorAll('input'),hbs=root.querySelectorAll('.hb'),hints=root.querySelector('.hints'),sc=root.querySelector('.sc'),used=[];
+ function norm(s){return (s||'').replace(/\s+/g,'').toLowerCase();}
+ function draw(){hints.innerHTML=used.map(function(u){return '<div class="hl"><b>'+(u[0]+1)+'번 칸</b> '+K.h[u[0]].slice(0,u[1]).join(' · ')+'</div>';}).join('');}
+ hbs.forEach(function(b,i){var k=0;b.onclick=function(){if(k<K.h[i].length)k++;b.className='hb l'+k;ins[i].classList.add('hinted');
+  var f=used.filter(function(u){return u[0]===i;})[0];if(f)f[1]=k;else used.push([i,k]);draw();};});
+ function check(){var ok=0;ins.forEach(function(el,i){var v=norm(el.value),good=K.a[i].some(function(a){return norm(a)===v;});
+  el.classList.remove('ok','no');if(v){el.classList.add(good?'ok':'no');}if(good)ok++;});
+  sc.textContent=ok+' / '+ins.length+(ok===ins.length?'  🎉 모두 맞았습니다':'');}
+ root.querySelector('button.main').onclick=check;
+ root.querySelector('button.reset').onclick=function(){ins.forEach(function(el){el.value='';el.classList.remove('ok','no','hinted');});used=[];draw();sc.textContent='';};
+ ins.forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter')check();});});
+});
+document.querySelectorAll('.th').forEach(function(root){
+ var H=dec(root.getAttribute('data-h')),k=0,b=root.querySelector('button'),hs=root.querySelector('.hs');
+ b.onclick=function(){if(k<H.length)k++;hs.innerHTML=H.slice(0,k).map(function(t,i){return '<div><b>💡 '+(i+1)+'/'+H.length+'</b> '+t+'</div>';}).join('');
+  b.textContent=k<H.length?'💡 힌트 '+(k+1)+'/'+H.length:'✔ 힌트 끝 — 직접 구현해 보세요';};
+});
+</script>
+</body></html>
